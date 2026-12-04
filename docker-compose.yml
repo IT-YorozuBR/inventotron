@@ -1,0 +1,58 @@
+x-app: &app
+  build: .
+  image: inventotron:latest
+  restart: unless-stopped
+  env_file: .env
+  environment:
+    POSTGRES_HOST: db
+    DADOS_DIR: /app/dados
+    ARQUIVOS_DIR: /app/arquivos
+  # Necessário para o ping (web: botão "verificar agora"; monitor: ciclo periódico)
+  cap_add: [NET_RAW]
+  sysctls:
+    net.ipv4.ping_group_range: "0 2147483647"
+  volumes:
+    - ./dados:/app/dados:ro
+    - arquivos:/app/arquivos
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-inventario}
+      POSTGRES_USER: ${POSTGRES_USER:-inventario}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./backups:/backups
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  web:
+    <<: *app
+    command: sh -c "python manage.py migrate --noinput && python manage.py configurar_perfis && exec gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 3 --timeout 120"
+    ports:
+      - "${WEB_PORT:-8085}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/saude/', timeout=5)"]
+      interval: 10s
+      timeout: 6s
+      retries: 20
+
+  monitor:
+    <<: *app
+    command: python manage.py monitor
+    depends_on:
+      web:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  arquivos:

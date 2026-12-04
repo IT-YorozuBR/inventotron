@@ -1,0 +1,4 @@
+<div class="rolagem"><table><tr><th>Arquivo / aba</th><th>Linha</th><th>Motivo</th><th>Conteúdo</th></tr>
+{% for o in ocorrencias %}<tr><td>{{ o.arquivo }} / {{ o.aba }}</td><td>{{ o.linha|default_if_none:"" }}</td><td>{{ o.motivo }}</td><td>{{ o.conteudo }}</td></tr>
+{% empty %}<tr><td colspan="4" class="suave">Nenhum.</td></tr>{% endfor %}
+</table></div>

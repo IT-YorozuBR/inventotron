@@ -1,0 +1,27 @@
+{% extends "inventario/_lista_base.html" %}
+{% block titulo %}Máquinas · Inventário{% endblock %}
+{% block cabecalho %}Máquinas{% endblock %}
+{% block novo %}{% if perms.inventario.add_equipamento %}<a class="botao" href="{% url 'novo_maquinas' %}">+ Nova máquina</a>{% endif %}{% endblock %}
+{% block tabela %}
+<tr>
+  {% include "inventario/_th.html" with chave="nome" rotulo="Máquina" %}
+  {% include "inventario/_th.html" with chave="tipo" rotulo="Tipo" %}
+  {% include "inventario/_th.html" with chave="modelo" rotulo="Modelo" %}
+  {% include "inventario/_th.html" with chave="serie" rotulo="Série" %}
+  {% include "inventario/_th.html" with chave="situacao" rotulo="Situação" %}
+  {% include "inventario/_th.html" with chave="setor" rotulo="Setor" %}
+  <th>Usuários</th>
+  {% include "inventario/_th.html" with chave="visto" rotulo="Última vez online" %}
+  <th></th>
+</tr>
+{% for e in pagina %}
+<tr>
+  <td>{% include "inventario/_ponto.html" %} <a href="{{ e.get_absolute_url }}">{{ e.hostname }}</a>{% if not e.ativo %} <span class="selo alerta">inativo</span>{% endif %}</td>
+  <td>{{ e.tipo }}</td><td>{{ e.marca }} {{ e.modelo }}</td><td>{{ e.numero_serie }}</td><td>{{ e.situacao }}</td>
+  <td>{% if e.setor %}<a href="{{ e.setor.get_absolute_url }}">{{ e.setor }}</a>{% endif %}</td>
+  <td>{% for p in e.pessoas.all %}<a href="{{ p.get_absolute_url }}">{{ p.nome }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+  <td>{{ e.status_rede.ultima_online|date:"d/m/Y H:i" }}</td>
+  <td>{% if perms.inventario.change_equipamento %}<a href="{% url 'editar_maquinas' e.pk %}">editar</a>{% endif %}</td>
+</tr>
+{% empty %}<tr><td colspan="9" class="suave">Nenhuma máquina com esses filtros.</td></tr>{% endfor %}
+{% endblock %}

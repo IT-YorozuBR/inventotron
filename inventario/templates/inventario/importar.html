@@ -1,0 +1,33 @@
+{% extends "inventario/base.html" %}
+{% block titulo %}Importar / Atualizar dados{% endblock %}
+{% block conteudo %}
+<h1>Importar / Atualizar dados</h1>
+<p class="suave">Primeiro você vê uma prévia. Nada é gravado antes da sua confirmação.</p>
+<div class="colunas">
+  <section class="cartao">
+    <h2>Enviar planilha nova</h2>
+    <form method="post" enctype="multipart/form-data">{% csrf_token %}
+      <input type="hidden" name="fonte" value="upload">
+      <p><input type="file" name="arquivos" accept=".xlsx,.csv" multiple required></p>
+      <button class="botao">Analisar arquivo</button>
+    </form>
+  </section>
+  <section class="cartao">
+    <h2>Reimportar a pasta ./dados</h2>
+    <ul>{% for a in arquivos %}<li>{{ a }}</li>{% empty %}<li class="suave">Pasta vazia.</li>{% endfor %}</ul>
+    <form method="post">{% csrf_token %}<input type="hidden" name="fonte" value="pasta">
+      <button class="botao" {% if not arquivos %}disabled{% endif %}>Analisar pasta</button>
+    </form>
+  </section>
+</div>
+<h2>Histórico de importações</h2>
+<div class="rolagem"><table>
+<tr><th>#</th><th>Data</th><th>Usuário</th><th>Origem</th><th>Arquivos</th><th>Resultado</th></tr>
+{% for i in historico %}
+<tr><td><a href="{{ i.get_absolute_url }}">{{ i.pk }}</a></td><td>{{ i.criada_em|date:"d/m/Y H:i" }}</td>
+<td>{{ i.usuario|default_if_none:"linha de comando" }}</td><td>{{ i.origem }}</td>
+<td>{% for a in i.arquivos %}{{ a.nome }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+<td>{{ i.get_status_display }}</td></tr>
+{% empty %}<tr><td colspan="6" class="suave">Nenhuma importação ainda.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

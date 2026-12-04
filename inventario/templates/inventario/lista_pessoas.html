@@ -1,0 +1,23 @@
+{% extends "inventario/_lista_base.html" %}
+{% block titulo %}Pessoas · Inventário{% endblock %}
+{% block cabecalho %}Pessoas{% endblock %}
+{% block novo %}{% if perms.inventario.add_pessoa %}<a class="botao" href="{% url 'novo_pessoas' %}">+ Nova pessoa</a>{% endif %}{% endblock %}
+{% block tabela %}
+<tr>
+  {% include "inventario/_th.html" with chave="matricula" rotulo="Matrícula" %}
+  {% include "inventario/_th.html" with chave="nome" rotulo="Nome" %}
+  {% include "inventario/_th.html" with chave="setor" rotulo="Setor" %}
+  {% include "inventario/_th.html" with chave="email" rotulo="E-mail" %}
+  <th>Máquinas</th><th></th>
+</tr>
+{% for p in pagina %}
+<tr>
+  <td>{{ p.matricula|default_if_none:"—" }}</td>
+  <td><a href="{{ p.get_absolute_url }}">{{ p.nome }}</a>{% if p.tipo == "generica" %} <span class="selo">genérica</span>{% endif %}{% if not p.ativo %} <span class="selo alerta">inativo</span>{% endif %}</td>
+  <td>{% if p.setor %}<a href="{{ p.setor.get_absolute_url }}">{{ p.setor }}</a>{% endif %}</td>
+  <td>{{ p.email }}</td>
+  <td>{% for e in p.equipamentos.all %}<a href="{{ e.get_absolute_url }}">{{ e.hostname }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+  <td>{% if perms.inventario.change_pessoa %}<a href="{% url 'editar_pessoas' p.pk %}">editar</a>{% endif %}</td>
+</tr>
+{% empty %}<tr><td colspan="6" class="suave">Nenhuma pessoa com esses filtros.</td></tr>{% endfor %}
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "inventario/base.html" %}
+{% block titulo %}{% if obj %}Editar{% else %}Cadastrar{% endif %} {{ nome }} · Inventário{% endblock %}
+{% block conteudo %}
+<h1>{% if obj %}Editar {{ nome }}: {{ obj }}{% else %}Cadastrar {{ nome }}{% endif %}</h1>
+{% if da_planilha %}<p class="mensagem warning">Este registro veio da planilha. Na próxima importação, os valores preenchidos lá substituem os daqui, e usuários vindos da planilha que você remover voltam. Corrija também a planilha. Mudar o nome da máquina ou a matrícula faz a importação criar outro registro.</p>{% endif %}
+{% if manutencao and obj %}<p class="mensagem info">Se esta manutenção veio da planilha, alterá-la faz a próxima importação recriar a original.</p>{% endif %}
+<form method="post" class="cartao formulario" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="mensagem error">{{ form.non_field_errors }}</div>{% endif %}
+  <div class="campos">
+    {% for campo in form %}
+      {% if campo.name == "usuarios" %}
+      <fieldset class="inteiro"><legend>Usuários</legend>
+        <input type="search" data-filtra="opcoes-usuarios" placeholder="digite para filtrar por nome ou matrícula" autocomplete="off">
+        <div class="rolar-opcoes" id="opcoes-usuarios">{% for opcao in campo %}<label class="opcao">{{ opcao.tag }} {{ opcao.choice_label }}</label>{% endfor %}</div>
+        {{ campo.errors }}
+      </fieldset>
+      {% elif campo.name == "ativo" %}
+      <label class="inteiro marcar">{{ campo }} Registro ativo{{ campo.errors }}</label>
+      {% else %}
+      <label {% if campo.name == "observacoes" or campo.name == "descricao" %}class="inteiro"{% endif %}>{{ campo.label }}{% if campo.field.required %} *{% endif %}
+        {{ campo }}
+        {% if campo.errors %}<span class="erro">{{ campo.errors|join:" " }}</span>{% endif %}
+      </label>
+      {% endif %}
+    {% endfor %}
+  </div>
+  {% for campo, valores in form.listas.items %}<datalist id="lista-{{ campo }}">{% for v in valores %}<option value="{{ v }}"></option>{% endfor %}</datalist>{% endfor %}
+  <div class="acoes">
+    <button class="botao">Salvar</button>
+    {% if not obj %}<button class="botao secundario" name="outro" value="1">Salvar e cadastrar outro</button>{% endif %}
+    <a href="{% if obj and not manutencao %}{{ obj.get_absolute_url }}{% else %}{% url lista %}{% endif %}">Cancelar</a>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,1 @@
+<th>{% if ordem == chave %}<a href="{% querystring ordem='-'|add:chave pagina=None %}">{{ rotulo }} ▲</a>{% elif ordem == '-'|add:chave %}<a href="{% querystring ordem=chave pagina=None %}">{{ rotulo }} ▼</a>{% else %}<a href="{% querystring ordem=chave pagina=None %}">{{ rotulo }}</a>{% endif %}</th>

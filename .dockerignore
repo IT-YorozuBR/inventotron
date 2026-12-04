@@ -1,0 +1,10 @@
+.env
+dados
+arquivos
+backups
+**/__pycache__
+*.pyc
+*.xlsx
+*.csv
+staticfiles
+.git

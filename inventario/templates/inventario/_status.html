@@ -1,0 +1,24 @@
+<section class="cartao" id="status">
+  <div class="linha-titulo">
+    <h2>Status na rede</h2>
+    {% if perms.inventario.change_equipamento %}
+    <form method="post" action="{% url 'verificar' equipamento.pk %}" hx-post="{% url 'verificar' equipamento.pk %}"
+          hx-target="#status" hx-swap="outerHTML" hx-disabled-elt="find button">
+      {% csrf_token %}<button class="botao">Verificar agora</button><span class="htmx-indicator"> verificando…</span>
+    </form>
+    {% endif %}
+  </div>
+  {% if status %}
+    <p class="estado {% if status.online %}on{% elif status.online == False %}off{% endif %}">
+      {% if status.online %}Online ({{ status.metodo }}){% elif status.online == False %}Offline{% else %}Não verificável{% endif %}
+    </p>
+    {% if status.ip_divergente %}<p class="mensagem warning">IP cadastrado ({{ equipamento.ip }}) difere do IP no DNS ({{ status.ip_resolvido }}). Atualize o cadastro ou a planilha.</p>{% endif %}
+    {% if desatualizado %}<p class="mensagem warning">Última verificação antiga: confira se o serviço monitor está rodando.</p>{% endif %}
+    <dl>
+      <dt>Última vez online</dt><dd>{{ status.ultima_online|date:"d/m/Y H:i"|default:"nunca" }}</dd>
+      <dt>Última verificação</dt><dd>{{ status.ultima_verificacao|date:"d/m/Y H:i" }}</dd>
+      <dt>IP resolvido (DNS)</dt><dd>{{ status.ip_resolvido|default_if_none:"—" }}</dd>
+      <dt>Detalhe</dt><dd>{{ status.detalhe|default:"—" }}</dd>
+    </dl>
+  {% else %}<p class="suave">Ainda não verificada.</p>{% endif %}
+</section>

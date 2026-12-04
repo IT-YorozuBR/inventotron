@@ -1,0 +1,42 @@
+{% load static django_htmx %}<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>{% block titulo %}Inventário de TI{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  {% htmx_script %}
+  <script src="{% static 'js/app.js' %}" defer></script>
+</head>
+<body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+{% if user.is_authenticated %}
+<header class="topo">
+  <a class="marca" href="{% url 'inicio' %}">Inventário de TI</a>
+  {% if not pagina_inicial %}<div class="busca-topo">{% include "inventario/_campo.html" %}</div>{% endif %}
+  <nav>
+    {% if perms.inventario.importar %}
+      <a class="botao" href="{% url 'importar' %}">Importar / Atualizar dados</a>
+      <a href="{% url 'pendencias' %}">Pendências</a>
+      <a href="{% url 'ausentes' %}">Não encontrados</a>
+    {% endif %}
+    {% if user.is_staff %}<a href="{% url 'admin:index' %}">Admin</a>{% endif %}
+    <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="link">Sair ({{ user.username }})</button></form>
+  </nav>
+</header>
+<nav class="secoes">
+  {% with atual=request.path %}
+  <a href="{% url 'lista_maquinas' %}" {% if "/maquinas/" in atual %}class="aqui"{% endif %}>Máquinas</a>
+  <a href="{% url 'lista_pessoas' %}" {% if "/pessoas/" in atual %}class="aqui"{% endif %}>Pessoas</a>
+  <a href="{% url 'lista_setores' %}" {% if "/setores/" in atual %}class="aqui"{% endif %}>Setores</a>
+  <a href="{% url 'lista_manutencoes' %}" {% if "/manutencoes/" in atual %}class="aqui"{% endif %}>Manutenções</a>
+  <a href="{% url 'relatorios' %}" {% if "/relatorios/" in atual %}class="aqui"{% endif %}>Relatórios</a>
+  {% endwith %}
+</nav>
+{% endif %}
+<main>
+  {% for m in messages %}<p class="mensagem {{ m.tags }}">{{ m }}</p>{% endfor %}
+  {% block conteudo %}{% endblock %}
+</main>
+</body>
+</html>

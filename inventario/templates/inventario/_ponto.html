@@ -1,0 +1,1 @@
+{% with s=e.status_rede %}<span class="ponto {% if s.online %}on{% elif s.online == False %}off{% endif %}" title="{% if s.online %}online{% elif s.online == False %}offline{% else %}sem verificação{% endif %}"></span>{% endwith %}

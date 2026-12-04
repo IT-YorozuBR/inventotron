@@ -1,0 +1,19 @@
+{% extends "inventario/base.html" %}
+{% block titulo %}Não encontrados{% endblock %}
+{% block conteudo %}
+<h1>Não encontrados na última importação</h1>
+<p class="suave">Marque os registros e decida. “Manter ativo” transforma o registro em cadastro manual.</p>
+<form method="post">{% csrf_token %}
+  <h2>Máquinas</h2>
+  {% for e in equipamentos %}<label class="opcao"><input type="checkbox" name="equipamento" value="{{ e.pk }}"> <a href="{{ e.get_absolute_url }}">{{ e.hostname }}</a> {{ e.numero_serie }} <span class="suave">{% if e.ausente_desde %}desde {{ e.ausente_desde|date:"d/m/Y" }}{% endif %}</span></label>
+  {% empty %}<p class="suave">Nenhuma.</p>{% endfor %}
+  <h2>Pessoas</h2>
+  {% for p in pessoas %}<label class="opcao"><input type="checkbox" name="pessoa" value="{{ p.pk }}"> <a href="{{ p.get_absolute_url }}">{{ p }}</a> <span class="suave">{% if p.ausente_desde %}desde {{ p.ausente_desde|date:"d/m/Y" }}{% endif %}</span></label>
+  {% empty %}<p class="suave">Nenhuma.</p>{% endfor %}
+  {% if equipamentos or pessoas %}
+  <p class="acoes"><button class="botao" name="acao" value="manter">Manter ativo</button>
+  <button class="botao perigo" name="acao" value="excluir">Excluir</button>
+  <label><input type="checkbox" name="confirmo" value="1"> confirmo a exclusão definitiva</label></p>
+  {% endif %}
+</form>
+{% endblock %}

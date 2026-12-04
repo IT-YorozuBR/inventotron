@@ -1,0 +1,57 @@
+{% extends "inventario/base.html" %}
+{% block titulo %}{{ equipamento.hostname }} · Inventário{% endblock %}
+{% block conteudo %}
+<div class="linha-titulo">
+  <h1>{{ equipamento.hostname }}
+    {% if not equipamento.ativo %}<span class="selo alerta">não encontrado na última importação</span>{% endif %}
+  </h1>
+  <div class="acoes">{% if perms.inventario.add_manutencao %}<a class="botao secundario" href="{% url 'novo_manutencoes' %}?equipamento={{ equipamento.pk }}">+ Manutenção</a>{% endif %}
+  {% if perms.inventario.change_equipamento %}<a class="botao" href="{% url 'editar_maquinas' equipamento.pk %}">Editar</a>{% endif %}</div>
+</div>
+{% if repetidos %}<p class="mensagem warning">Mesmo número de série ou MAC em: {% for e in repetidos %}<a href="{{ e.get_absolute_url }}">{{ e.hostname }} {{ e.numero_serie }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}.</p>{% endif %}
+{% if homonimos %}<p class="mensagem info">Outras máquinas com este nome: {% for e in homonimos %}<a href="{{ e.get_absolute_url }}">{{ e.numero_serie|default:e.mac|default:"sem série" }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}.</p>{% endif %}
+<div class="colunas">
+  <section class="cartao">
+    <h2>Dados</h2>
+    <dl>
+      <dt>Tipo</dt><dd>{{ equipamento.tipo|default:"—" }}</dd>
+      <dt>Marca</dt><dd>{{ equipamento.marca|default:"—" }}</dd>
+      <dt>Modelo</dt><dd>{{ equipamento.modelo|default:"—" }}</dd>
+      <dt>Número de série</dt><dd>{{ equipamento.numero_serie|default:"—" }}</dd>
+      <dt>Patrimônio</dt><dd>{{ equipamento.patrimonio|default:"—" }}</dd>
+      <dt>Memória</dt><dd>{% if equipamento.memoria_gb %}{{ equipamento.memoria_gb }} GB{% else %}—{% endif %}</dd>
+      <dt>Endereço MAC</dt><dd>{{ equipamento.mac|default:"—" }}</dd>
+      <dt>IP cadastrado</dt><dd>{{ equipamento.ip|default_if_none:"—" }}</dd>
+      <dt>Propriedade</dt><dd>{{ equipamento.propriedade|default:"—" }}</dd>
+      <dt>Situação</dt><dd>{{ equipamento.situacao|default:"—" }}</dd>
+      <dt>Setor</dt><dd>{% if equipamento.setor %}<a href="{{ equipamento.setor.get_absolute_url }}">{{ equipamento.setor }}</a>{% else %}—{% endif %}</dd>
+      <dt>Data de aquisição</dt><dd>{{ equipamento.data_aquisicao|date:"d/m/Y"|default:"—" }}</dd>
+      <dt>Usuário na planilha</dt><dd>{{ equipamento.usuario_planilha|default:"—" }}</dd>
+      <dt>Observações</dt><dd>{{ equipamento.observacoes|default:"—"|linebreaksbr }}</dd>
+      <dt>Origem</dt><dd>{{ equipamento.get_origem_display }} · atualizado em {{ equipamento.atualizado_em|date:"d/m/Y H:i" }}</dd>
+    </dl>
+  </section>
+  <div>
+    {% include "inventario/_status.html" %}
+    <section class="cartao">
+      <h2>Usuários</h2>
+      {% for u in usuarios %}
+        <p><a href="{{ u.pessoa.get_absolute_url }}"><strong>{{ u.pessoa }}</strong></a> <span class="suave">{{ u.pessoa.setor|default_if_none:"" }}</span>
+        {% if u.outras %}<br><span class="suave">Também usa:</span> {% for e in u.outras %}<a href="{{ e.get_absolute_url }}">{{ e.hostname }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}</p>
+      {% empty %}<p class="suave">Nenhum usuário vinculado.</p>{% endfor %}
+    </section>
+  </div>
+</div>
+<h2>Manutenções</h2>
+{% if manutencoes %}
+<div class="rolagem"><table><tr><th>Data</th><th>Categoria</th><th>Tipo</th><th>Descrição</th></tr>
+{% for m in manutencoes %}<tr><td>{{ m.data|date:"d/m/Y H:i"|default:"—" }}</td><td>{{ m.categoria }}</td><td>{{ m.tipo }}</td><td>{{ m.descricao }}{% if perms.inventario.change_manutencao %} <a href="{% url 'editar_manutencoes' m.pk %}">editar</a>{% endif %}</td></tr>{% endfor %}
+</table></div>
+{% else %}<p class="suave">Nenhuma manutenção registrada.</p>{% endif %}
+<h2>Histórico de status</h2>
+{% if eventos %}
+<div class="rolagem"><table><tr><th>Quando</th><th>Mudou para</th><th>Método</th></tr>
+{% for ev in eventos %}<tr><td>{{ ev.quando|date:"d/m/Y H:i" }}</td><td>{{ ev.online|yesno:"online,offline" }}</td><td>{{ ev.metodo }}</td></tr>{% endfor %}
+</table></div>
+{% else %}<p class="suave">Sem registros ainda.</p>{% endif %}
+{% endblock %}

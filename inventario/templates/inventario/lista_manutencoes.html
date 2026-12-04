@@ -1,0 +1,21 @@
+{% extends "inventario/_lista_base.html" %}
+{% block titulo %}Manutenções · Inventário{% endblock %}
+{% block cabecalho %}Manutenções{% endblock %}
+{% block novo %}{% if perms.inventario.add_manutencao %}<a class="botao" href="{% url 'novo_manutencoes' %}">+ Nova manutenção</a>{% endif %}{% endblock %}
+{% block tabela %}
+<tr>
+  {% include "inventario/_th.html" with chave="data" rotulo="Data" %}
+  {% include "inventario/_th.html" with chave="maquina" rotulo="Máquina" %}
+  {% include "inventario/_th.html" with chave="categoria" rotulo="Categoria" %}
+  {% include "inventario/_th.html" with chave="tipo" rotulo="Tipo" %}
+  <th>Descrição</th><th></th>
+</tr>
+{% for m in pagina %}
+<tr>
+  <td>{{ m.data|date:"d/m/Y H:i"|default:"—" }}</td>
+  <td><a href="{{ m.equipamento.get_absolute_url }}">{{ m.equipamento.hostname }}</a></td>
+  <td>{{ m.categoria }}</td><td>{{ m.tipo }}</td><td>{{ m.descricao }}</td>
+  <td>{% if perms.inventario.change_manutencao %}<a href="{% url 'editar_manutencoes' m.pk %}">editar</a>{% endif %}</td>
+</tr>
+{% empty %}<tr><td colspan="6" class="suave">Nenhuma manutenção com esses filtros.</td></tr>{% endfor %}
+{% endblock %}

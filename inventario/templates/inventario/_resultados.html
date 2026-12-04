@@ -1,0 +1,27 @@
+{% for grupo in grupos %}
+<section class="grupo">
+  <h2>{{ grupo.titulo }} <span class="contador">{{ grupo.total }}</span></h2>
+  <ul>
+    {% for item in grupo.itens %}
+    <li>
+      <a class="resultado" href="{{ item.url }}">
+        <strong>
+          {% if grupo.tipo == "equipamento" %}{% include "inventario/_ponto.html" with e=item.obj %}{% endif %}
+          {{ item.obj }}
+        </strong>
+        <span class="detalhe">
+          {% if grupo.tipo == "pessoa" %}{{ item.obj.setor|default_if_none:"" }} {{ item.obj.email }}
+          {% elif grupo.tipo == "equipamento" %}{{ item.obj.tipo }} {{ item.obj.modelo }} {{ item.obj.numero_serie }}
+          {% elif grupo.tipo == "manutencao" %}{{ item.obj.data|date:"d/m/Y" }} {{ item.obj.descricao }}{% endif %}
+        </span>
+        <span class="bateu">{{ item.campo }}: <em>{{ item.valor }}</em>{% if item.aproximado %} · aproximado{% endif %}</span>
+        {% if grupo.tipo == "pessoa" or grupo.tipo == "equipamento" %}{% if not item.obj.ativo %}<span class="selo alerta">inativo</span>{% endif %}{% endif %}
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+  {% if grupo.total > grupo.itens|length %}<p class="mais">Mostrando {{ grupo.itens|length }} de {{ grupo.total }}. Refine a busca.</p>{% endif %}
+</section>
+{% empty %}
+  {% if consulta|length >= 2 %}<p class="vazio">Nada encontrado para “{{ consulta }}”.</p>{% endif %}
+{% endfor %}

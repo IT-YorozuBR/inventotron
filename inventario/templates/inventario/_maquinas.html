@@ -1,0 +1,12 @@
+{% if equipamentos %}
+<div class="rolagem"><table>
+  <tr><th>Máquina</th><th>Tipo</th><th>Modelo</th><th>Série</th><th>Situação</th><th>Usuários</th></tr>
+  {% for e in equipamentos %}
+  <tr>
+    <td>{% include "inventario/_ponto.html" %} <a href="{{ e.get_absolute_url }}">{{ e.hostname }}</a>{% if not e.ativo %} <span class="selo alerta">inativo</span>{% endif %}</td>
+    <td>{{ e.tipo }}</td><td>{{ e.marca }} {{ e.modelo }}</td><td>{{ e.numero_serie }}</td><td>{{ e.situacao }}</td>
+    <td>{% for p in e.pessoas.all %}<a href="{{ p.get_absolute_url }}">{{ p.nome }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+  </tr>
+  {% endfor %}
+</table></div>
+{% else %}<p class="suave">Nenhuma máquina vinculada.</p>{% endif %}

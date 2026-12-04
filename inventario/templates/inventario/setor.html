@@ -1,0 +1,10 @@
+{% extends "inventario/base.html" %}
+{% block titulo %}{{ setor }} · Inventário{% endblock %}
+{% block conteudo %}
+<div class="linha-titulo"><h1>Setor: {{ setor }}</h1>
+{% if perms.inventario.change_setor %}<a class="botao" href="{% url 'editar_setores' setor.pk %}">Editar</a>{% endif %}</div>
+<h2>Pessoas</h2>
+<ul class="etiquetas">{% for p in pessoas %}<li><a href="{{ p.get_absolute_url }}">{{ p }}</a></li>{% empty %}<li class="suave">Nenhuma.</li>{% endfor %}</ul>
+<h2>Máquinas</h2>
+{% include "inventario/_maquinas.html" %}
+{% endblock %}

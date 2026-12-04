@@ -1,0 +1,42 @@
+{% extends "inventario/base.html" %}
+{% block titulo %}{{ importacao }}{% endblock %}
+{% block conteudo %}
+<h1>{% if importacao.status == "previa" %}Prévia — {% endif %}{{ importacao }}</h1>
+<p class="suave">{{ importacao.criada_em|date:"d/m/Y H:i" }} · {{ importacao.usuario|default_if_none:"linha de comando" }} · {{ importacao.get_status_display }}</p>
+<p>Cópias guardadas: {% for a in importacao.arquivos %}<a href="{% url 'baixar_arquivo' importacao.pk forloop.counter0 %}">{{ a.nome }}</a>{% if not forloop.last %} · {% endif %}{% endfor %}</p>
+{% if importacao.erro %}<p class="mensagem error">{{ importacao.erro }}</p>{% endif %}
+
+{% if r %}
+{% if importacao.status == "cancelada" %}<p class="mensagem info">Esta prévia não foi gravada.</p>{% endif %}
+<div class="rolagem"><table class="resumo">
+<tr><th></th><th>{% if importacao.status == "concluida" %}Criados{% else %}A criar{% endif %}</th><th>{% if importacao.status == "concluida" %}Atualizados{% else %}A atualizar{% endif %}</th><th>Sem mudança</th></tr>
+{% for nome, c in r.contagem.items %}<tr><th>{{ nome|capfirst }}</th><td>{{ c.criados }}</td><td>{{ c.atualizados }}</td><td>{{ c.sem_mudanca }}</td></tr>{% endfor %}
+</table></div>
+<p>Setores novos: {{ r.setores_novos|length }} · Manutenções novas: {{ r.manutencoes_novas }} ·
+Linhas com erro: <strong>{{ r.erros }}</strong> · Avisos: {{ r.avisos }} · Não encontrados na planilha: <strong>{{ r.ausentes|length }}</strong></p>
+{% if r.abas_ignoradas %}<p class="suave">Abas ignoradas (cabeçalho não reconhecido): {{ r.abas_ignoradas|join:", " }}</p>{% endif %}
+
+{% if importacao.status == "previa" %}
+<form method="post" action="{% url 'confirmar_importacao' importacao.pk %}" class="acoes" onsubmit="this.dataset.enviado ? event.preventDefault() : this.dataset.enviado = 1">
+  {% csrf_token %}
+  <button class="botao" name="acao" value="confirmar">Confirmar e gravar</button>
+  <button class="botao secundario" name="acao" value="cancelar">Cancelar</button>
+</form>
+{% endif %}
+
+<details {% if erros %}open{% endif %}><summary>Linhas com erro, não importadas ({{ erros|length }})</summary>
+{% include "inventario/_ocorrencias.html" with ocorrencias=erros %}</details>
+<details><summary>Avisos ({{ avisos|length }})</summary>
+{% include "inventario/_ocorrencias.html" with ocorrencias=avisos %}</details>
+<details {% if r.alterados %}open{% endif %}><summary>Alterações campo a campo ({{ r.alterados|length }})</summary>
+<div class="rolagem"><table><tr><th>Registro</th><th>Campo</th><th>De</th><th>Para</th></tr>
+{% for a in r.alterados %}{% for m in a.mudancas %}<tr><td>{{ a.nome }}</td><td>{{ m.campo }}</td><td>{{ m.de|default:"—" }}</td><td>{{ m.para|default:"—" }}</td></tr>{% endfor %}{% empty %}<tr><td colspan="4" class="suave">Nenhuma.</td></tr>{% endfor %}
+</table></div></details>
+<details><summary>Registros novos ({{ r.criados|length }})</summary>
+<ul>{% for c in r.criados %}<li>{{ c.tipo|capfirst }}: {{ c.nome }}</li>{% endfor %}</ul></details>
+<details {% if r.ausentes %}open{% endif %}><summary>No banco, mas fora da planilha ({{ r.ausentes|length }})</summary>
+<p class="suave">Não são apagados: ficam inativos até você decidir em <a href="{% url 'ausentes' %}">Não encontrados</a>.</p>
+<ul>{% for a in r.ausentes %}<li>{{ a.tipo|capfirst }}: {{ a.nome }}{% if a.ja_marcado %} <span class="suave">(já estava inativo)</span>{% endif %}</li>{% endfor %}</ul></details>
+{% endif %}
+<p><a href="{% url 'importar' %}">← Importar e histórico</a></p>
+{% endblock %}

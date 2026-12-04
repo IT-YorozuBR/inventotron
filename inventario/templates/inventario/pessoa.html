@@ -1,0 +1,30 @@
+{% extends "inventario/base.html" %}
+{% block titulo %}{{ pessoa.nome }} · Inventário{% endblock %}
+{% block conteudo %}
+<div class="linha-titulo">
+  <h1>{{ pessoa.nome }}
+    {% if pessoa.tipo == "generica" %}<span class="selo">conta genérica</span>{% endif %}
+    {% if not pessoa.ativo %}<span class="selo alerta">não encontrado na última importação</span>{% endif %}
+  </h1>
+  {% if perms.inventario.change_pessoa %}<a class="botao" href="{% url 'editar_pessoas' pessoa.pk %}">Editar</a>{% endif %}
+</div>
+<section class="cartao">
+  <dl>
+    <dt>Matrícula</dt><dd>{{ pessoa.matricula|default_if_none:"sem matrícula" }}{% if pessoa.matricula_original and pessoa.matricula_original != pessoa.matricula %} <span class="suave">(na planilha: {{ pessoa.matricula_original }})</span>{% endif %}</dd>
+    <dt>Setor</dt><dd>{% if pessoa.setor %}<a href="{{ pessoa.setor.get_absolute_url }}">{{ pessoa.setor }}</a>{% else %}—{% endif %}</dd>
+    <dt>Cargo</dt><dd>{{ pessoa.cargo|default:"—" }}</dd>
+    <dt>E-mail</dt><dd>{% if pessoa.email %}<a href="mailto:{{ pessoa.email }}">{{ pessoa.email }}</a>{% else %}—{% endif %}</dd>
+    <dt>E-mail na planilha</dt><dd>{{ pessoa.email_original|default:"—" }}</dd>
+    <dt>Login</dt><dd>{{ pessoa.login|default:"—" }}</dd>
+    <dt>Tipo</dt><dd>{{ pessoa.get_tipo_display }}</dd>
+    <dt>Observações</dt><dd>{{ pessoa.observacoes|default:"—"|linebreaksbr }}</dd>
+    <dt>Origem</dt><dd>{{ pessoa.get_origem_display }} · atualizado em {{ pessoa.atualizado_em|date:"d/m/Y H:i" }}</dd>
+  </dl>
+  {% for a in apelidos %}
+    <p class="suave">Na planilha de equipamentos como “{{ a.nome_planilha }}”: {{ a.get_status_display|lower }}.
+      {% if perms.inventario.importar and a.status != "confirmado" and a.status != "auto" %}<a href="{% url 'pendencias' %}">revisar</a>{% endif %}</p>
+  {% endfor %}
+</section>
+<h2>Máquinas</h2>
+{% include "inventario/_maquinas.html" %}
+{% endblock %}

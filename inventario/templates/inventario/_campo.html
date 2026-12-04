@@ -1,0 +1,10 @@
+<form class="campo-busca" action="{% url 'inicio' %}" method="get" role="search">
+  <input type="search" name="q" id="q" value="{{ consulta }}" autocomplete="off" maxlength="100"
+         placeholder="Nome, matrícula, máquina, série, MAC, IP, setor…" aria-label="Busca global"
+         {% if pagina_inicial %}autofocus{% endif %}
+         hx-get="{% url 'buscar' %}{% if pagina_inicial %}?inicial=1{% endif %}"
+         hx-trigger="input changed delay:300ms" hx-target="#resultados" hx-sync="this:replace">
+  <input type="hidden" name="ir" value="1">
+  <kbd title="Atalhos: / ou Ctrl+K">Ctrl K</kbd>
+</form>
+{% if not pagina_inicial %}<div id="resultados" class="flutuante"></div>{% endif %}

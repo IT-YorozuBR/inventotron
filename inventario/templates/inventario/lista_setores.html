@@ -1,0 +1,22 @@
+{% extends "inventario/_lista_base.html" %}
+{% block titulo %}Setores · Inventário{% endblock %}
+{% block cabecalho %}Setores{% endblock %}
+{% block novo %}{% if perms.inventario.add_setor %}<a class="botao" href="{% url 'novo_setores' %}">+ Novo setor</a>{% endif %}{% endblock %}
+{% block tabela %}
+<tr>
+  {% include "inventario/_th.html" with chave="nome" rotulo="Setor" %}
+  {% include "inventario/_th.html" with chave="pessoas" rotulo="Pessoas" %}
+  {% include "inventario/_th.html" with chave="maquinas" rotulo="Máquinas" %}
+  {% include "inventario/_th.html" with chave="online" rotulo="Online" %}
+  <th></th>
+</tr>
+{% for s in pagina %}
+<tr>
+  <td><a href="{{ s.get_absolute_url }}">{{ s.nome }}</a></td>
+  <td><a href="{% url 'lista_pessoas' %}?setor={{ s.pk }}">{{ s.n_pessoas }}</a></td>
+  <td><a href="{% url 'lista_maquinas' %}?setor={{ s.pk }}">{{ s.n_maquinas }}</a></td>
+  <td>{{ s.n_online }}</td>
+  <td>{% if perms.inventario.change_setor %}<a href="{% url 'editar_setores' s.pk %}">editar</a>{% endif %}</td>
+</tr>
+{% empty %}<tr><td colspan="5" class="suave">Nenhum setor.</td></tr>{% endfor %}
+{% endblock %}

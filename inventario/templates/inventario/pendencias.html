@@ -1,0 +1,25 @@
+{% extends "inventario/base.html" %}
+{% block titulo %}Pendências de vínculo{% endblock %}
+{% block conteudo %}
+<h1>Vínculos com colaboradores</h1>
+<p class="suave">Quem é quem entre a planilha de equipamentos e a lista de colaboradores. Sua decisão vale para as próximas importações.</p>
+<datalist id="colaboradores">{% for c in colaboradores %}<option value="{{ c.matricula }}">{{ c.nome }}</option>{% endfor %}</datalist>
+{% for a in lista %}
+<section class="cartao pendencia">
+  <p><strong>“{{ a.nome_planilha }}”</strong>
+    <span class="selo {% if a.status == 'pendente' %}alerta{% endif %}">{{ a.get_status_display }}</span>
+    <span class="suave">{{ a.pessoa.setor|default_if_none:"" }} ·
+    {% for e in a.pessoa.equipamentos.all %}<a href="{{ e.get_absolute_url }}">{{ e.hostname }}</a> {% endfor %}</span></p>
+  <form method="post">{% csrf_token %}<input type="hidden" name="apelido" value="{{ a.pk }}">
+    {% if a.status == "conferir" %}
+      <p>Vinculado a <a href="{{ a.pessoa.get_absolute_url }}">{{ a.pessoa }}</a>.
+      <button class="botao" name="acao" value="confirmar">Está certo</button></p>
+    {% endif %}
+    {% for c in a.opcoes %}<label class="opcao"><input type="radio" name="matricula" value="{{ c.matricula }}"> {{ c }}</label>{% endfor %}
+    <p><input name="outra" list="colaboradores" placeholder="outra matrícula">
+      <button class="botao" name="acao" value="escolher">Vincular à matrícula</button>
+      <button class="botao secundario" name="acao" value="sem_lista">Não está na lista</button></p>
+  </form>
+</section>
+{% empty %}<p>Nenhuma pendência.</p>{% endfor %}
+{% endblock %}
