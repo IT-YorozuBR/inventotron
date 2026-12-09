@@ -1,8 +1,0 @@
-# Só para uso local: abre o sistema em http://localhost:8085 (o servidor usa o Nginx Proxy Manager).
-# Não copie este arquivo para o servidor.
-services:
-  web:
-    ports:
-      - "127.0.0.1:8085:8000"
-    environment:
-      ALLOWED_HOSTS: "localhost,127.0.0.1,inventotron.sistemas.yab.local"

@@ -7,3 +7,6 @@ __pycache__/
 *.xlsx
 *.csv
 staticfiles/
+
+# Ajustes só da máquina local (porta, hosts); nunca vão para o servidor
+docker-compose.override.yml
