@@ -1,0 +1,63 @@
+{% extends "inventario/base.html" %}
+{% block titulo %}{{ item }} · Estoque{% endblock %}
+{% block conteudo %}
+{% include "estoque/_menu.html" %}
+<div class="linha-titulo">
+  <h1>{{ item }} {% include "estoque/_status.html" with s=item.status %}
+    {% if not item.ativo %}<span class="selo alerta">inativo</span>{% endif %}</h1>
+  <div class="acoes">
+    {% if perms.estoque.registrar and item.ativo %}
+      <a class="botao secundario" href="{% url 'estoque:entrada' %}?item={{ item.pk }}">+ Entrada</a>
+      {% if item.disponivel > 0 %}<a class="botao" href="{% url 'estoque:entrega' %}?item={{ item.pk }}">Entregar</a>{% endif %}
+    {% endif %}
+    {% if perms.estoque.ajustar and not item.serializado %}<a class="botao secundario" href="{% url 'estoque:ajuste' item.pk %}">Ajustar saldo</a>{% endif %}
+    {% if perms.estoque.change_item %}<a class="botao secundario" href="{% url 'estoque:editar_item' item.pk %}">Editar</a>{% endif %}
+  </div>
+</div>
+<div class="indicadores">
+  <div class="cartao"><span class="suave">Disponível</span><strong>{{ item.disponivel }}</strong></div>
+  <div class="cartao"><span class="suave">Estoque mínimo</span><strong>{{ item.estoque_minimo }}</strong></div>
+  <div class="cartao"><span class="suave">Em uso</span><strong>{{ item.em_uso }}</strong></div>
+  <div class="cartao"><span class="suave">Com defeito</span><strong>{{ item.com_defeito }}</strong></div>
+</div>
+<div class="colunas">
+  <section class="cartao">
+    <h2>Dados</h2>
+    {% if item.foto %}<a href="{{ item.foto.url }}"><img class="foto-item" src="{{ item.foto.url }}" alt="Foto de {{ item }}"></a>{% endif %}
+    <dl>
+      <dt>Categoria</dt><dd>{{ item.categoria }}</dd>
+      <dt>Marca / modelo</dt><dd>{{ item.marca|default:"—" }} {{ item.modelo }}</dd>
+      <dt>Unidade</dt><dd>{{ item.get_unidade_display }}</dd>
+      <dt>Controle</dt><dd>{{ item.get_controle_display }}</dd>
+      <dt>Último custo</dt><dd>{% if ultimo_custo %}R$ {{ ultimo_custo.custo_unitario }} <span class="suave">em {{ ultimo_custo.documento.data|date:"d/m/Y" }}</span>{% else %}<span class="suave">sem preço registrado</span>{% endif %}</dd>
+      <dt>Observações</dt><dd>{{ item.observacoes|default:"—"|linebreaksbr }}</dd>
+    </dl>
+  </section>
+  <section class="cartao">
+    <h2>Onde estão os itens em uso</h2>
+    {% if item.serializado %}
+      <table>
+        <tr><th>Unidade</th><th>Onde está</th></tr>
+        {% for u in unidades %}{% if u.local.tipo != "externo" %}
+        <tr id="unidade-{{ u.pk }}"><td>{{ u.identificacao }}</td><td>{% include "estoque/_local.html" with local=u.local %}</td></tr>
+        {% endif %}{% empty %}<tr><td colspan="2" class="suave">Nenhuma unidade cadastrada.</td></tr>{% endfor %}
+      </table>
+    {% else %}
+      <table>
+        <tr><th>Com</th><th class="num">Qtd.</th></tr>
+        {% for o in onde %}<tr><td>{% include "estoque/_local.html" with local=o.local %}</td><td class="num">{{ o.quantidade }}</td></tr>
+        {% empty %}<tr><td colspan="2" class="suave">Nada em uso.</td></tr>{% endfor %}
+      </table>
+    {% endif %}
+  </section>
+</div>
+<h2>Histórico de movimentações</h2>
+{% include "estoque/_historico.html" with movimentacoes=historico %}
+{% if historico.paginator.num_pages > 1 %}
+<p class="paginas">
+  {% if historico.has_previous %}<a href="{% querystring pagina=historico.previous_page_number %}">← Mais recentes</a>{% endif %}
+  <span class="suave">Página {{ historico.number }} de {{ historico.paginator.num_pages }}</span>
+  {% if historico.has_next %}<a href="{% querystring pagina=historico.next_page_number %}">Mais antigas →</a>{% endif %}
+</p>
+{% endif %}
+{% endblock %}

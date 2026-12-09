@@ -1,0 +1,16 @@
+<div class="rolagem"><table>
+<tr><th>Data</th><th>Lançamento</th>{% if mostrar_item %}<th>Item</th>{% endif %}<th class="num">Qtd.</th><th>De</th><th>Para</th><th>Registrado por</th></tr>
+{% for m in movimentacoes %}
+<tr{% if m.estorno_de_id %} class="estorno"{% endif %}>
+  <td>{{ m.documento.data|date:"d/m/Y" }}</td>
+  <td><a href="{{ m.documento.get_absolute_url }}">{{ m.documento.get_tipo_display }} #{{ m.documento_id }}</a>
+    {% if m.documento.motivo %}<br><span class="suave">{{ m.documento.motivo }}</span>{% endif %}
+    {% if m.estado == "defeito" %}<span class="selo alerta">com defeito</span>{% endif %}</td>
+  {% if mostrar_item %}<td><a href="{{ m.item.get_absolute_url }}">{{ m.item }}</a></td>{% endif %}
+  <td class="num">{% if m.unidade %}<span title="{{ m.unidade.identificacao }}">{{ m.unidade.identificacao }}</span>{% else %}{{ m.quantidade }}{% endif %}</td>
+  <td>{% include "estoque/_local.html" with local=m.origem %}</td>
+  <td>{% include "estoque/_local.html" with local=m.destino %}</td>
+  <td>{{ m.documento.registrado_por }}{% if m.documento.entregue_por and m.documento.entregue_por != m.documento.registrado_por %}<br><span class="suave">entregue por {{ m.documento.entregue_por }}</span>{% endif %}</td>
+</tr>
+{% empty %}<tr><td colspan="7" class="suave">Nenhuma movimentação.</td></tr>{% endfor %}
+</table></div>

@@ -4,7 +4,7 @@ from inventario import perfis
 
 
 class Command(BaseCommand):
-    help = "Cria os perfis Consulta e Administrador."
+    help = "Cria os perfis Consulta, Operador de estoque e Administrador."
 
     def handle(self, *args, **options):
         perfis.configurar()

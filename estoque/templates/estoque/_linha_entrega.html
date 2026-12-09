@@ -1,0 +1,10 @@
+<tr class="linha-item">
+  <td><select name="escolha" data-escolha-estoque>
+    <option value="">— escolha —</option>
+    {% for categoria, lista in opcoes %}<optgroup label="{{ categoria }}">{% for valor, texto in lista %}
+      <option value="{{ valor }}" {% if l.escolha == valor %}selected{% endif %}>{{ texto }}</option>
+    {% endfor %}</optgroup>{% endfor %}
+  </select></td>
+  <td><input name="quantidade" inputmode="numeric" size="5" value="{{ l.quantidade|default:'1' }}" aria-label="Quantidade"></td>
+  <td><button type="button" class="link" data-remove title="Remover linha">remover</button></td>
+</tr>

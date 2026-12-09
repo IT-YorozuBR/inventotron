@@ -1,0 +1,13 @@
+{# Pessoa (busca), setor (preenchido pela pessoa) e máquina (busca). #}
+<fieldset class="inteiro destino"><legend>{{ legenda }}</legend>
+  <div class="campos">
+    {% url 'estoque:buscar_pessoas' as url_pessoas %}{% url 'estoque:buscar_maquinas' as url_maquinas %}
+    {% include "estoque/_escolher.html" with rotulo="Pessoa (nome ou matrícula)" campo="pessoa" valor=form.pessoa.value texto=pessoa_texto url=url_pessoas placeholder="Digite para buscar" erro=form.pessoa.errors %}
+    <label>Setor
+      <select name="setor"><option value="">(sem setor)</option>{% for s in setores %}<option value="{{ s.pk }}" {% if form.setor.value|stringformat:"s" == s.pk|stringformat:"s" %}selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+      <span class="suave">Preenchido pelo setor da pessoa; pode trocar.</span>
+    </label>
+    {% include "estoque/_escolher.html" with rotulo="Máquina (opcional)" campo="equipamento" valor=form.equipamento.value texto=maquina_texto url=url_maquinas placeholder="Nome da máquina" %}
+  </div>
+  {% if form.non_field_errors %}<span class="erro">{{ form.non_field_errors|join:" " }}</span>{% endif %}
+</fieldset>

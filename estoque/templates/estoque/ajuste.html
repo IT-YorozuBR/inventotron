@@ -1,0 +1,13 @@
+{% extends "inventario/base.html" %}
+{% block titulo %}Ajuste de inventário · {{ item }}{% endblock %}
+{% block conteudo %}
+{% include "estoque/_menu.html" %}
+<h1>Ajuste de inventário: <a href="{{ item.get_absolute_url }}">{{ item }}</a></h1>
+<p>Saldo atual em estoque: <strong>{{ item.disponivel }}</strong>. Informe o que foi contado fisicamente; o sistema registra a diferença como ajuste.</p>
+<form method="post" class="cartao formulario" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="mensagem error">{{ form.non_field_errors }}</div>{% endif %}
+  <div class="campos">{% for campo in form %}{% include "estoque/_campo.html" %}{% endfor %}</div>
+  <div class="acoes"><button class="botao">Registrar ajuste</button> <a href="{{ item.get_absolute_url }}">Cancelar</a></div>
+</form>
+{% endblock %}

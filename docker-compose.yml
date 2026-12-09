@@ -35,8 +35,9 @@ services:
   web:
     <<: *app
     command: sh -c "python manage.py migrate --noinput && python manage.py configurar_perfis && exec gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 3 --timeout 120"
-    ports:
-      - "${WEB_PORT:-8085}:8000"
+    # Sem porta publicada: acesso só pelo Nginx Proxy Manager (Forward inventotron:8000).
+    container_name: inventotron
+    networks: [default, npm_network]
     depends_on:
       db:
         condition: service_healthy
@@ -56,3 +57,8 @@ services:
 volumes:
   pgdata:
   arquivos:
+
+networks:
+  npm_network:
+    name: nginx-proxy-manager_default
+    external: true

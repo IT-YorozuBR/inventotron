@@ -23,6 +23,7 @@ INSTALLED_APPS = [
     "django.contrib.postgres",
     "django_htmx",
     "inventario",
+    "estoque",
 ]
 
 MIDDLEWARE = [
@@ -89,6 +90,10 @@ STORAGES = {
 DADOS_DIR = Path(os.getenv("DADOS_DIR", BASE_DIR / "dados"))
 ARQUIVOS_DIR = Path(os.getenv("ARQUIVOS_DIR", BASE_DIR / "arquivos"))
 TAMANHO_MAXIMO_UPLOAD = 10 * 1024 * 1024
+# Fotos de itens e anexos de notas do estoque. Ficam dentro de ARQUIVOS_DIR, que já tem volume
+# e entra no backup. Servidos só por view com login (nunca pelo whitenoise).
+MEDIA_ROOT = ARQUIVOS_DIR / "midia"
+MEDIA_URL = "/midia/"
 
 EMAIL_DOMINIO = os.getenv("EMAIL_DOMINIO", "yorozu.com.br")
 # Domínios escritos nas planilhas que são convertidos para EMAIL_DOMINIO

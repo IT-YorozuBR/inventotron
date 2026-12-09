@@ -1,0 +1,44 @@
+{% extends "inventario/base.html" %}
+{% block titulo %}{{ doc }} · Estoque{% endblock %}
+{% block conteudo %}
+{% include "estoque/_menu.html" %}
+<h1>{{ doc.get_tipo_display }} #{{ doc.pk }}</h1>
+<section class="cartao">
+  <dl>
+    <dt>Data</dt><dd>{{ doc.data|date:"d/m/Y" }}</dd>
+    {% if doc.motivo %}<dt>{% if doc.tipo == "ajuste" or doc.tipo == "estorno" %}Justificativa{% else %}Motivo{% endif %}</dt><dd>{{ doc.motivo }}</dd>{% endif %}
+    {% if doc.fornecedor %}<dt>Fornecedor</dt><dd>{{ doc.fornecedor }}</dd>{% endif %}
+    {% if doc.nota_fiscal %}<dt>Nota fiscal / pedido</dt><dd>{{ doc.nota_fiscal }}</dd>{% endif %}
+    {% if doc.anexo %}<dt>Anexo</dt><dd><a href="{{ doc.anexo.url }}" target="_blank">abrir nota</a></dd>{% endif %}
+    {% if doc.entregue_por %}<dt>Entregue por</dt><dd>{{ doc.entregue_por }}</dd>{% endif %}
+    <dt>Registrado por</dt><dd>{{ doc.registrado_por }} em {{ doc.registrado_em|date:"d/m/Y H:i" }}</dd>
+    {% if doc.observacao %}<dt>Observação</dt><dd>{{ doc.observacao|linebreaksbr }}</dd>{% endif %}
+    {% if total %}<dt>Valor</dt><dd>R$ {{ total|floatformat:2 }}</dd>{% endif %}
+  </dl>
+</section>
+<div class="rolagem"><table>
+<tr><th>Item</th><th class="num">Qtd.</th><th>De</th><th>Para</th><th class="num">Custo unit.</th><th></th></tr>
+{% for m in movs %}
+<tr>
+  <td><a href="{{ m.item.get_absolute_url }}">{{ m.item }}</a>{% if m.unidade %} <span class="suave">{{ m.unidade.identificacao }}</span>{% endif %}
+    {% if m.estado == "defeito" %}<span class="selo alerta">com defeito</span>{% endif %}</td>
+  <td class="num">{{ m.quantidade }}</td>
+  <td>{% include "estoque/_local.html" with local=m.origem %}</td>
+  <td>{% include "estoque/_local.html" with local=m.destino %}</td>
+  <td class="num">{% if m.custo_unitario is not None %}R$ {{ m.custo_unitario }}{% endif %}</td>
+  <td>{% if m.estorno_de %}estorno de <a href="{% url 'estoque:lancamento' m.estorno_de.documento_id %}">#{{ m.estorno_de.documento_id }}</a>{% elif m.estornada %}<span class="selo alerta">estornada</span>{% endif %}</td>
+</tr>
+{% endfor %}
+</table></div>
+{% if estornavel and perms.estoque.estornar %}
+<details class="cartao">
+  <summary>Estornar este lançamento</summary>
+  <p class="suave">O estorno registra o movimento inverso. O lançamento original continua no histórico. Se parte dos itens já foi usada (por exemplo, entregue), o estorno é recusado.</p>
+  <form method="post" action="{% url 'estoque:estornar' doc.pk %}" class="campos">
+    {% csrf_token %}
+    <label>Justificativa *<input name="justificativa" maxlength="120" required></label>
+    <div><button class="botao perigo">Estornar</button></div>
+  </form>
+</details>
+{% endif %}
+{% endblock %}

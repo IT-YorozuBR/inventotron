@@ -1,0 +1,32 @@
+{% extends "inventario/base.html" %}
+{% block titulo %}Registrar entrada · Estoque{% endblock %}
+{% block conteudo %}
+{% include "estoque/_menu.html" %}
+<h1>Registrar entrada</h1>
+{% include "estoque/_erros.html" %}
+<form method="post" enctype="multipart/form-data" class="cartao formulario" novalidate>
+  {% csrf_token %}
+  <div class="campos">
+    {% include "estoque/_campo.html" with campo=cabecalho.data %}
+    {% include "estoque/_campo.html" with campo=cabecalho.fornecedor %}
+    {% include "estoque/_campo.html" with campo=cabecalho.nota_fiscal %}
+    {% include "estoque/_campo.html" with campo=cabecalho.anexo %}
+  </div>
+  <datalist id="lista-fornecedores">{% for v in cabecalho.fornecedores %}<option value="{{ v }}"></option>{% endfor %}</datalist>
+  <h2>Itens da nota</h2>
+  <div class="rolagem"><table class="linhas">
+    <thead><tr><th>Item</th><th>Qtd.</th><th>Custo unit. (R$)</th><th>Números de série / patrimônio</th><th></th></tr></thead>
+    <tbody id="linhas-entrada">{% for l in linhas %}{% include "estoque/_linha_entrada.html" %}{% endfor %}</tbody>
+  </table></div>
+  <template id="linhas-entrada-modelo">{% include "estoque/_linha_entrada.html" with l=None %}</template>
+  <p><button type="button" class="botao secundario" data-adiciona="linhas-entrada">+ Outro item</button>
+    {% if perms.estoque.add_item %}<a href="{% url 'estoque:novo_item' %}" target="_blank">cadastrar item novo</a>{% endif %}</p>
+  <p class="suave">O custo é opcional. Itens individuais: um número de série por linha; para informar também o patrimônio, use “série ; patrimônio” (ou cole duas colunas do Excel).</p>
+  <div class="campos">{% include "estoque/_campo.html" with campo=cabecalho.observacao inteiro=1 %}</div>
+  <div class="acoes">
+    <button class="botao">Registrar entrada</button>
+    <button class="botao secundario" name="outro" value="1">Registrar e lançar outra</button>
+    <a href="{% url 'estoque:itens' %}">Cancelar</a>
+  </div>
+</form>
+{% endblock %}

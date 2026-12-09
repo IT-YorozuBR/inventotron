@@ -7,6 +7,7 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_not_required, permission_required
 from django.db import connection, transaction
+from django.db.models import ProtectedError
 from django.http import FileResponse, Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
@@ -235,7 +236,7 @@ def ausentes(request):
     if request.method == "POST":
         acao = request.POST.get("acao")
         conjuntos = [(Equipamento, request.POST.getlist("equipamento")), (Pessoa, request.POST.getlist("pessoa"))]
-        total = 0
+        total, protegidos = 0, []
         if acao == "excluir" and not request.POST.get("confirmo"):
             messages.error(request, "Marque a caixa de confirmação para excluir.")
             return redirect("ausentes")
@@ -244,14 +245,21 @@ def ausentes(request):
                 nome = modelo._meta.model_name
                 for obj in modelo.objects.filter(pk__in=[i for i in ids if i.isdigit()], ativo=False):
                     if acao == "excluir" and request.user.has_perm(f"inventario.delete_{nome}"):
-                        obj.delete()
-                        total += 1
+                        try:
+                            with transaction.atomic():
+                                obj.delete()
+                            total += 1
+                        except ProtectedError:  # tem histórico no estoque
+                            protegidos.append(str(obj))
                     elif acao == "manter" and request.user.has_perm(f"inventario.change_{nome}"):
                         # Vira cadastro manual: a próxima importação não o marca de novo.
                         obj.ativo, obj.ausente_desde, obj.origem = True, None, Origem.MANUAL
                         obj.save()
                         total += 1
         messages.success(request, f"{total} registro(s) {'excluído(s)' if acao == 'excluir' else 'reativado(s)'}.")
+        if protegidos:
+            messages.warning(request, "Não excluídos porque têm histórico no estoque (o histórico não pode ser "
+                                      f"apagado): {', '.join(protegidos)}.")
         return redirect("ausentes")
     return render(request, "inventario/ausentes.html", {
         "equipamentos": Equipamento.objects.filter(ativo=False),

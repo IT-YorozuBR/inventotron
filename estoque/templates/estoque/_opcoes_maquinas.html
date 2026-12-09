@@ -1,0 +1,4 @@
+{% for m in maquinas %}<li><button type="button" class="escolha" data-escolhe data-valor="{{ m.pk }}" data-texto="{{ m.hostname }}">
+  <strong>{{ m.hostname }}</strong> <span class="suave">{{ m.tipo }} {{ m.modelo }}{% if m.setor %} · {{ m.setor }}{% endif %}{% for p in m.pessoas.all %} · {{ p.nome }}{% endfor %}</span>{% if not m.ativo %} <span class="selo alerta">inativa</span>{% endif %}
+</button></li>
+{% empty %}{% if termo|length >= 2 %}<li class="suave">Nenhuma máquina com “{{ termo }}”.</li>{% endif %}{% endfor %}

@@ -1,5 +1,6 @@
 {% extends "inventario/base.html" %}
 {% block conteudo %}
+{% block antes %}{% endblock %}
 <div class="linha-titulo">
   <h1>{% block cabecalho %}{% endblock %} <span class="contador">{{ pagina.paginator.count }}</span></h1>
   <div class="acoes">

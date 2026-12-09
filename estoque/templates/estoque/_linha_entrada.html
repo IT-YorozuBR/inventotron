@@ -1,0 +1,14 @@
+<tr class="linha-item">
+  <td><select name="item" data-tipo-item>
+    <option value="">— escolha —</option>
+    {% regroup itens by categoria as grupos %}
+    {% for g in grupos %}<optgroup label="{{ g.grouper }}">{% for i in g.list %}
+      <option value="{{ i.pk }}" {% if i.serializado %}data-serializado{% endif %} {% if l.item|stringformat:"s" == i.pk|stringformat:"s" %}selected{% endif %}>{{ i }}{% if i.serializado %} (individual){% endif %}</option>
+    {% endfor %}</optgroup>{% endfor %}
+  </select></td>
+  <td><input name="quantidade" inputmode="numeric" size="5" value="{{ l.quantidade|default:'' }}" aria-label="Quantidade"></td>
+  <td><input name="custo" inputmode="decimal" size="9" value="{{ l.custo|default:'' }}" placeholder="opcional" aria-label="Custo unitário"></td>
+  <td><textarea name="series" rows="2" class="so-serial" placeholder="Um por linha: série ; patrimônio">{{ l.series|default:'' }}</textarea>
+      <span class="so-quantidade suave">—</span></td>
+  <td><button type="button" class="link" data-remove title="Remover linha">remover</button></td>
+</tr>

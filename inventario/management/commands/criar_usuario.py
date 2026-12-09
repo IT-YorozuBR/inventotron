@@ -7,13 +7,16 @@ from django.core.management.base import BaseCommand, CommandError
 
 from inventario import perfis
 
+PERFIS = {"consulta": perfis.CONSULTA, "operador": perfis.OPERADOR_ESTOQUE,
+          "administrador": perfis.ADMINISTRADOR}
+
 
 class Command(BaseCommand):
-    help = "Cria um usuário com perfil consulta ou administrador."
+    help = "Cria um usuário com perfil consulta, operador (de estoque) ou administrador."
 
     def add_arguments(self, parser):
         parser.add_argument("usuario")
-        parser.add_argument("--perfil", choices=["consulta", "administrador"], default="consulta")
+        parser.add_argument("--perfil", choices=list(PERFIS), default="consulta")
 
     def handle(self, *args, usuario, perfil, **options):
         if User.objects.filter(username=usuario).exists():
@@ -27,5 +30,5 @@ class Command(BaseCommand):
             raise CommandError(" ".join(e.messages))
         perfis.configurar()
         novo = User.objects.create_user(usuario, password=senha)
-        novo.groups.add(Group.objects.get(name=perfil.capitalize()))
+        novo.groups.add(Group.objects.get(name=PERFIS[perfil]))
         self.stdout.write(f"Usuário {usuario} criado com perfil {perfil}.")

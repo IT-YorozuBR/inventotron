@@ -4,7 +4,7 @@ Inventário interno com busca global. Django + PostgreSQL + HTMX, tudo em Docker
 
 | Serviço   | Função |
 |-----------|--------|
-| `web`     | Aplicação (Gunicorn), porta definida em `WEB_PORT` |
+| `web`     | Aplicação (Gunicorn), container `inventotron`, porta 8000 só na rede do Nginx Proxy Manager |
 | `db`      | PostgreSQL, volume `pgdata`, sem porta exposta no servidor |
 | `monitor` | Verifica periodicamente quais máquinas estão online |
 
@@ -13,7 +13,8 @@ Inventário interno com busca global. Django + PostgreSQL + HTMX, tudo em Docker
 Requisitos: Docker com Docker Compose.
 
 1. Copie `.env.example` para `.env` e troque `SECRET_KEY` e `POSTGRES_PASSWORD` por valores longos e aleatórios.
-2. Confira `WEB_PORT` (porta livre no servidor) e `DNS_SUFFIX` (domínio interno).
+2. Confira `ALLOWED_HOSTS` (endereço do Proxy Host) e `DNS_SUFFIX` (domínio interno).
+   A rede `nginx-proxy-manager_default` precisa existir (Nginx Proxy Manager rodando no servidor).
 3. Coloque as planilhas em `./dados/`.
 4. Suba, crie o administrador e importe:
 
@@ -23,7 +24,8 @@ docker compose exec web python manage.py createsuperuser
 docker compose exec web python manage.py importar_planilhas
 ```
 
-5. Acesse `http://SERVIDOR:8085` (ou a porta escolhida).
+5. No Nginx Proxy Manager, crie um Proxy Host `inventotron.sistemas.yab.local` → `http`, Forward
+   Hostname `inventotron`, Forward Port `8000`. Acesse `http://inventotron.sistemas.yab.local`.
 
 > `POSTGRES_PASSWORD` só é aplicada na primeira criação do banco.
 
@@ -150,8 +152,8 @@ Copie a pasta `backups/` e o `.env` para outra máquina: backup no mesmo disco n
 ## Dados pessoais e segurança
 - `dados/`, `backups/` e as cópias das importações contêm dados pessoais (inclusive nascimento, se
   a coluna estiver no arquivo). Restrinja o acesso a essas pastas no servidor.
-- O acesso é por HTTP na rede interna. Para HTTPS, coloque um proxy na frente e preencha
-  `CSRF_TRUSTED_ORIGINS`.
+- O acesso é só pelo Nginx Proxy Manager; o container não publica porta. Se o Proxy Host usar
+  HTTPS, preencha `CSRF_TRUSTED_ORIGINS` com o endereço `https://...`.
 
 ## Desenvolvimento
 ```sh

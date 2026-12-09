@@ -1,0 +1,33 @@
+{% extends "inventario/base.html" %}
+{% block titulo %}Registrar entrega · Estoque{% endblock %}
+{% block conteudo %}
+{% include "estoque/_menu.html" %}
+<h1>Registrar entrega</h1>
+{% include "estoque/_erros.html" %}
+<form method="post" class="cartao formulario" novalidate>
+  {% csrf_token %}
+  <div class="campos">
+    {% include "estoque/_destino.html" with form=cabecalho legenda="Para quem" %}
+  </div>
+  <h2>Itens entregues</h2>
+  {% if not opcoes %}<p class="mensagem warning">Não há nada em estoque para entregar. Registre uma entrada primeiro.</p>{% endif %}
+  <div class="rolagem"><table class="linhas">
+    <thead><tr><th>Item (só aparece o que tem saldo)</th><th>Qtd.</th><th></th></tr></thead>
+    <tbody id="linhas-entrega">{% for l in linhas %}{% include "estoque/_linha_entrega.html" %}{% endfor %}</tbody>
+  </table></div>
+  <template id="linhas-entrega-modelo">{% include "estoque/_linha_entrega.html" with l=None %}</template>
+  <p><button type="button" class="botao secundario" data-adiciona="linhas-entrega">+ Outro item</button></p>
+  <div class="campos">
+    {% include "estoque/_campo.html" with campo=cabecalho.data %}
+    {% include "estoque/_campo.html" with campo=cabecalho.motivo %}
+    {% include "estoque/_campo.html" with campo=cabecalho.entregue_por %}
+    {% include "estoque/_campo.html" with campo=cabecalho.observacao inteiro=1 %}
+  </div>
+  <datalist id="lista-motivos">{% for m in cabecalho.motivos %}<option value="{{ m }}"></option>{% endfor %}</datalist>
+  <div class="acoes">
+    <button class="botao">Registrar entrega</button>
+    <button class="botao secundario" name="outro" value="1">Registrar e lançar outra</button>
+    <a href="{% url 'estoque:itens' %}">Cancelar</a>
+  </div>
+</form>
+{% endblock %}

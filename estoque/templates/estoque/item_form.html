@@ -1,0 +1,26 @@
+{% extends "inventario/base.html" %}
+{% block titulo %}{% if obj %}Editar {{ obj }}{% else %}Novo item{% endif %} · Estoque{% endblock %}
+{% block conteudo %}
+{% include "estoque/_menu.html" %}
+<h1>{% if obj %}Editar item: {{ obj }}{% else %}Novo item de estoque{% endif %}</h1>
+<form method="post" enctype="multipart/form-data" class="cartao formulario" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="mensagem error">{{ form.non_field_errors }}</div>{% endif %}
+  <div class="campos">
+    {% for campo in form %}
+      {% if campo.name == "ativo" %}<label class="inteiro marcar">{{ campo }} Item ativo (aparece nas entradas e entregas)</label>
+      {% elif campo.name == "observacoes" %}{% include "estoque/_campo.html" with inteiro=1 %}
+      {% else %}{% include "estoque/_campo.html" %}{% endif %}
+    {% endfor %}
+  </div>
+  <datalist id="lista-categorias">{% for c in form.categorias %}<option value="{{ c }}"></option>{% endfor %}</datalist>
+  <datalist id="lista-marcas">{% for m in form.marcas %}<option value="{{ m }}"></option>{% endfor %}</datalist>
+  <p class="suave"><strong>Por quantidade</strong>: só o saldo é controlado (mouse, teclado, cabo).
+    <strong>Individual</strong>: cada unidade tem número de série e/ou patrimônio, e o sistema sabe com quem cada uma está (monitor, notebook, headset caro).</p>
+  <div class="acoes">
+    <button class="botao">Salvar</button>
+    {% if not obj %}<button class="botao secundario" name="outro" value="1">Salvar e cadastrar outro</button>{% endif %}
+    <a href="{% if obj %}{{ obj.get_absolute_url }}{% else %}{% url 'estoque:itens' %}{% endif %}">Cancelar</a>
+  </div>
+</form>
+{% endblock %}

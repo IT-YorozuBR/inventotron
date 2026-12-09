@@ -1,0 +1,14 @@
+<nav class="submenu">
+  {% with atual=request.resolver_match.url_name %}
+  <a href="{% url 'estoque:itens' %}" {% if atual == "itens" or atual == "item" %}class="aqui"{% endif %}>Itens</a>
+  <a href="{% url 'estoque:lancamentos' %}" {% if atual == "lancamentos" or atual == "lancamento" %}class="aqui"{% endif %}>Lançamentos</a>
+  <span class="separador"></span>
+  {% if perms.estoque.registrar %}
+  <a href="{% url 'estoque:entrada' %}" {% if atual == "entrada" %}class="aqui"{% endif %}>+ Entrada</a>
+  <a href="{% url 'estoque:entrega' %}" {% if atual == "entrega" %}class="aqui"{% endif %}>Entrega</a>
+  <a href="{% url 'estoque:devolucao' %}" {% if atual == "devolucao" %}class="aqui"{% endif %}>Devolução</a>
+  <a href="{% url 'estoque:transferencia' %}" {% if atual == "transferencia" %}class="aqui"{% endif %}>Transferência</a>
+  {% endif %}
+  {% if perms.estoque.baixar %}<a href="{% url 'estoque:baixa' %}" {% if atual == "baixa" %}class="aqui"{% endif %}>Baixa</a>{% endif %}
+  {% endwith %}
+</nav>

@@ -1,0 +1,10 @@
+{# Campo de busca com escolha (pessoa ou máquina). O valor escolhido vai no campo oculto "campo". #}
+<div class="escolher"{% if envia %} data-envia{% endif %}>
+  <label>{{ rotulo }}
+    <input type="search" value="{{ texto }}" placeholder="{{ placeholder }}" autocomplete="off" name="q" form="sem-envio"
+           hx-get="{{ url }}" hx-trigger="input changed delay:250ms" hx-target="next .escolhas" hx-sync="this:replace">
+  </label>
+  <input type="hidden" name="{{ campo }}" value="{{ valor|default_if_none:'' }}">
+  <ul class="escolhas"></ul>
+  {% if erro %}<span class="erro">{{ erro|join:" " }}</span>{% endif %}
+</div>

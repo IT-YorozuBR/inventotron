@@ -31,6 +31,7 @@
   <a href="{% url 'lista_setores' %}" {% if "/setores/" in atual %}class="aqui"{% endif %}>Setores</a>
   <a href="{% url 'lista_manutencoes' %}" {% if "/manutencoes/" in atual %}class="aqui"{% endif %}>Manutenções</a>
   <a href="{% url 'relatorios' %}" {% if "/relatorios/" in atual %}class="aqui"{% endif %}>Relatórios</a>
+  {% if perms.estoque.view_item %}<a href="{% url 'estoque:itens' %}" {% if atual|slice:":9" == "/estoque/" %}class="aqui"{% endif %}>Estoque</a>{% endif %}
   {% endwith %}
 </nav>
 {% endif %}

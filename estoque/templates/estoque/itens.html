@@ -1,0 +1,33 @@
+{% extends "inventario/_lista_base.html" %}
+{% block titulo %}Estoque · Inventário{% endblock %}
+{% block antes %}{% include "estoque/_menu.html" %}{% endblock %}
+{% block cabecalho %}Itens de estoque{% endblock %}
+{% block novo %}{% if perms.estoque.add_item %}<a class="botao" href="{% url 'estoque:novo_item' %}">+ Novo item</a>{% endif %}{% endblock %}
+{% block tabela %}
+<tr>
+  {% include "inventario/_th.html" with chave="nome" rotulo="Item" %}
+  {% include "inventario/_th.html" with chave="categoria" rotulo="Categoria" %}
+  {% include "inventario/_th.html" with chave="disponivel" rotulo="Disponível" %}
+  {% include "inventario/_th.html" with chave="minimo" rotulo="Mínimo" %}
+  {% include "inventario/_th.html" with chave="em_uso" rotulo="Em uso" %}
+  <th>Com defeito</th>
+  {% include "inventario/_th.html" with chave="status" rotulo="Situação" %}
+  <th></th>
+</tr>
+{% for i in pagina %}
+<tr class="linha-{{ i.status }}">
+  <td><a href="{{ i.get_absolute_url }}">{{ i.nome }}</a> <span class="suave">{{ i.marca }} {{ i.modelo }}</span>
+    {% if i.serializado %}<span class="selo" title="Cada unidade tem número de série/patrimônio">individual</span>{% endif %}
+    {% if not i.ativo %}<span class="selo alerta">inativo</span>{% endif %}</td>
+  <td>{{ i.categoria }}</td>
+  <td class="num"><strong>{{ i.disponivel }}</strong> <span class="suave">{{ i.unidade }}</span></td>
+  <td class="num">{{ i.estoque_minimo }}</td>
+  <td class="num">{{ i.em_uso }}</td>
+  <td class="num">{% if i.com_defeito %}{{ i.com_defeito }}{% endif %}</td>
+  <td>{% include "estoque/_status.html" with s=i.status %}</td>
+  <td class="acoes-linha">{% if perms.estoque.registrar and i.ativo %}
+    {% if i.disponivel > 0 %}<a href="{% url 'estoque:entrega' %}?item={{ i.pk }}">entregar</a>{% endif %}
+    <a href="{% url 'estoque:entrada' %}?item={{ i.pk }}">entrada</a>{% endif %}</td>
+</tr>
+{% empty %}<tr><td colspan="8" class="suave">Nenhum item com esses filtros.{% if perms.estoque.add_item %} <a href="{% url 'estoque:novo_item' %}">Cadastre o primeiro item.</a>{% endif %}</td></tr>{% endfor %}
+{% endblock %}

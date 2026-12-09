@@ -1,0 +1,4 @@
+{% for p in pessoas %}<li><button type="button" class="escolha" data-escolhe data-valor="{{ p.pk }}" data-texto="{{ p }}" data-setor="{{ p.setor_id|default_if_none:'' }}">
+  <strong>{{ p.nome }}</strong> <span class="suave">{{ p.matricula|default_if_none:"sem matrícula" }} · {{ p.setor|default_if_none:"sem setor" }}</span>{% if not p.ativo %} <span class="selo alerta">inativo</span>{% endif %}
+</button></li>
+{% empty %}{% if termo|length >= 2 %}<li class="suave">Ninguém encontrado com “{{ termo }}”.</li>{% endif %}{% endfor %}

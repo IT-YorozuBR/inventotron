@@ -1,0 +1,58 @@
+{% extends "inventario/base.html" %}
+{% block titulo %}{{ titulo }} · Estoque{% endblock %}
+{% block conteudo %}
+{% include "estoque/_menu.html" %}
+<h1>{{ titulo }}</h1>
+{% url 'estoque:buscar_pessoas' as url_pessoas %}{% url 'estoque:buscar_maquinas' as url_maquinas %}
+{% if not origem %}
+  <form method="get" class="cartao formulario">
+    <p>{% if modo == "baixa" %}De onde sai o item?{% else %}Com quem está o item?{% endif %}</p>
+    <div class="campos">
+      {% include "estoque/_escolher.html" with rotulo="Pessoa (nome ou matrícula)" campo="pessoa" url=url_pessoas placeholder="Digite para buscar" envia=1 %}
+      {% include "estoque/_escolher.html" with rotulo="ou Máquina" campo="maquina" url=url_maquinas placeholder="Nome da máquina" envia=1 %}
+      <label>ou Setor<select name="setor" onchange="this.form.submit()"><option value="">—</option>{% for s in setores_todos %}<option value="{{ s.pk }}">{{ s }}</option>{% endfor %}</select></label>
+    </div>
+    {% if permite_estoque %}<p>ou: <a class="botao secundario" href="?local=estoque">Estoque (disponível)</a> <a class="botao secundario" href="?local=defeito">Itens com defeito</a></p>{% endif %}
+  </form>
+{% else %}
+  <p>Origem: <strong>{{ origem.texto }}</strong>
+    {% if origem.tipo != "local" %}<a href="{{ origem.obj.get_absolute_url }}" class="suave">(ver cadastro)</a>{% endif %}
+    · <a href="{{ request.path }}">trocar</a></p>
+  {% include "estoque/_erros.html" %}
+  {% if not conteudo %}
+    <p class="mensagem info">Nada registrado com {{ origem.texto }}.</p>
+  {% else %}
+  <form method="post" class="cartao formulario" novalidate>
+    {% csrf_token %}
+    <input type="search" data-filtra-linhas="conteudo" placeholder="Filtrar itens…" autocomplete="off" class="filtro-linhas">
+    <div class="rolagem"><table class="linhas" id="conteudo">
+      <thead><tr>{% if origem.tipo != "local" %}<th>Com</th>{% endif %}<th>Item</th><th class="num">Tem</th>
+        <th>{% if modo == "devolucao" %}Devolver{% elif modo == "baixa" %}Dar baixa{% else %}Transferir{% endif %}</th>
+        {% if modo == "devolucao" %}<th>Estado</th>{% endif %}</tr></thead>
+      <tbody>
+      {% for c in conteudo %}
+      <tr{% if c.destaque %} class="destaque"{% endif %}>
+        {% if origem.tipo != "local" %}<td>{% include "estoque/_local.html" with local=c.local %}</td>{% endif %}
+        <td><a href="{{ c.item.get_absolute_url }}">{{ c.item }}</a>{% if c.unidade %} <span class="suave">{{ c.unidade.identificacao }}</span>{% endif %}</td>
+        <td class="num">{{ c.quantidade }}</td>
+        <td>{% if c.unidade %}<label class="marcar"><input type="checkbox" name="{{ c.chave }}" value="1" {% if c.marcado %}checked{% endif %}> sim</label>
+            {% else %}<input name="{{ c.chave }}" type="number" min="0" max="{{ c.quantidade }}" size="4" value="{{ c.marcado|default:'' }}" placeholder="0">{% endif %}</td>
+        {% if modo == "devolucao" %}<td><select name="e-{{ c.chave }}">{% for v, t in estados %}<option value="{{ v }}" {% if c.estado == v %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></td>{% endif %}
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+    {% if modo == "transferencia" %}
+      <div class="campos">{% include "estoque/_destino.html" with form=cabecalho legenda="Para quem vai" %}</div>
+    {% endif %}
+    <div class="campos">
+      {% for campo in cabecalho %}{% if campo.name in "data motivo" %}{% include "estoque/_campo.html" %}{% endif %}{% endfor %}
+      {% include "estoque/_campo.html" with campo=cabecalho.observacao inteiro=1 %}
+    </div>
+    {% if cabecalho.motivos %}<datalist id="lista-motivos">{% for m in cabecalho.motivos %}<option value="{{ m }}"></option>{% endfor %}</datalist>{% endif %}
+    {% if modo == "devolucao" %}<p class="suave">Itens com defeito não voltam ao saldo disponível: ficam separados até a baixa (ou ajuste, se consertados).</p>{% endif %}
+    <div class="acoes"><button class="botao{% if modo == 'baixa' %} perigo{% endif %}">{{ titulo }}</button> <a href="{{ request.path }}">Cancelar</a></div>
+  </form>
+  {% endif %}
+{% endif %}
+{% endblock %}

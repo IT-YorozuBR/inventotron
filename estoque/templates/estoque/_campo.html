@@ -1,0 +1,5 @@
+<label{% if inteiro %} class="inteiro"{% endif %}>{{ campo.label }}{% if campo.field.required %} *{% endif %}
+  {{ campo }}
+  {% if campo.help_text %}<span class="suave">{{ campo.help_text }}</span>{% endif %}
+  {% if campo.errors %}<span class="erro">{{ campo.errors|join:" " }}</span>{% endif %}
+</label>
