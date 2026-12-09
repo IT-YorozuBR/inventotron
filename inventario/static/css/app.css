@@ -112,6 +112,7 @@ fieldset.destino { border:1px solid var(--borda); border-radius:8px; }
 /* ----- marca ----- */
 .marca { display:inline-flex; align-items:center; gap:9px; }
 .marca img { border-radius:7px; display:block; }
+.marca-icone { display:block; flex:none; width:32px; height:32px; }
 /* Silhueta da logo na cor do texto (acompanha o tema claro/escuro). */
 .marca-desenho { display:inline-block; width:120px; aspect-ratio:480 / 316; background:var(--suave); opacity:.35;
   -webkit-mask:url("../img/marca.png") center / contain no-repeat; mask:url("../img/marca.png") center / contain no-repeat; }
