@@ -42,6 +42,8 @@
     </section>
   </div>
 </div>
+<h2>Histórico de usuários</h2>
+{% include "inventario/_historico_uso.html" with linhas=historico_uso mostrar="pessoa" %}
 <h2>Manutenções</h2>
 {% if manutencoes %}
 <div class="rolagem"><table><tr><th>Data</th><th>Categoria</th><th>Tipo</th><th>Descrição</th></tr>

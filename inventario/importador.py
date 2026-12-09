@@ -10,7 +10,7 @@ from django.conf import settings
 from django.db import connection, transaction
 from django.utils import timezone
 
-from . import busca, leitura, normalizar as nz
+from . import busca, historico, leitura, normalizar as nz
 from .models import (ApelidoPessoa, Equipamento, Importacao, ImportacaoOcorrencia, Manutencao,
                      Origem, Pessoa, Setor, Vinculo)
 from .pessoas import reatribuir, sugerir
@@ -485,7 +485,8 @@ def aplicar(importacao, conferir=True):
             atual = Importacao.objects.select_for_update().get(pk=importacao.pk)
             if atual.status != Importacao.Status.PREVIA:
                 raise PreviaDesatualizada("Esta importação já foi encerrada.")
-            execucao, relatorio = processar(atual.arquivos)
+            with historico.na_importacao(atual):
+                execucao, relatorio = processar(atual.arquivos)
             if conferir and assinatura(relatorio) != assinatura(atual.relatorio):
                 raise PreviaDesatualizada("Os dados mudaram desde a prévia.")
             atual.relatorio, atual.status = relatorio, Importacao.Status.CONCLUIDA

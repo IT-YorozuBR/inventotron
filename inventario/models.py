@@ -156,6 +156,35 @@ class Vinculo(models.Model):
         return f"{self.equipamento} ↔ {self.pessoa}"
 
 
+class HistoricoUso(models.Model):
+    """Quem usou cada máquina e quando. Mantido automaticamente a partir dos vínculos (historico.py)."""
+
+    equipamento = models.ForeignKey(Equipamento, models.CASCADE, related_name="historico_uso", verbose_name="máquina")
+    pessoa = models.ForeignKey(Pessoa, models.SET_NULL, null=True, blank=True, related_name="historico_uso")
+    pessoa_nome = models.CharField("nome da pessoa", max_length=150, editable=False,
+                                   help_text="Guardado para o histórico sobreviver à exclusão da pessoa.")
+    inicio = models.DateTimeField("início")
+    fim = models.DateTimeField(null=True, blank=True, help_text="Vazio: usuário atual.")
+    inicio_desconhecido = models.BooleanField(
+        "início desconhecido", default=False, editable=False,
+        help_text="O vínculo já existia quando o histórico começou a ser registrado.")
+    origem = models.CharField(max_length=10, choices=Origem.choices, editable=False)
+    importacao = models.ForeignKey("Importacao", models.SET_NULL, null=True, blank=True, editable=False,
+                                   related_name="+", verbose_name="importação")
+    usuario = models.ForeignKey("auth.User", models.SET_NULL, null=True, blank=True, editable=False,
+                                related_name="+", verbose_name="alterado por")
+
+    class Meta:
+        ordering = [F("fim").desc(nulls_first=True), "-inicio"]
+        verbose_name = "histórico de uso"
+        verbose_name_plural = "histórico de uso"
+        constraints = [models.UniqueConstraint(fields=["equipamento", "pessoa"], condition=models.Q(fim__isnull=True),
+                                               name="historico_uso_aberto_unico")]
+
+    def __str__(self):
+        return f"{self.equipamento} ↔ {self.pessoa_nome}"
+
+
 class Manutencao(models.Model):
     equipamento = models.ForeignKey(Equipamento, models.CASCADE, related_name="manutencoes")
     data = models.DateTimeField(null=True, blank=True)

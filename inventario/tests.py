@@ -11,7 +11,7 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from . import busca, importador, monitoramento, normalizar as nz, perfis
-from .models import (ApelidoPessoa, Equipamento, EventoStatus, Importacao, Manutencao, Pessoa,
+from .models import (ApelidoPessoa, Equipamento, EventoStatus, HistoricoUso, Importacao, Manutencao, Pessoa,
                      Setor, StatusRede, Vinculo)
 from .pessoas import reatribuir
 
@@ -408,3 +408,79 @@ class MonitorTest(TestCase):
         s = self.verificar(e, ["10.0.0.9"], {"10.0.0.9": "ping"})
         self.assertIsNone(s.online)
         self.assertIn("repetido", s.detalhe)
+
+
+class HistoricoUsoTest(Base):
+    """Histórico de quem usou cada máquina, mantido a partir dos vínculos."""
+
+    def setUp(self):
+        super().setUp()
+        self.pc = Equipamento.objects.create(hostname="PC-HIST")
+        self.ana = Pessoa.objects.create(nome="Ana Fictícia", matricula="YAB09001")
+        self.bia = Pessoa.objects.create(nome="Bia Fictícia", matricula="YAB09002")
+
+    def test_vincular_e_desvincular_abre_e_fecha_periodo(self):
+        v = Vinculo.objects.create(equipamento=self.pc, pessoa=self.ana)
+        h = HistoricoUso.objects.get()
+        self.assertEqual((h.pessoa, h.pessoa_nome, h.fim, h.origem), (self.ana, "Ana Fictícia", None, "manual"))
+        v.delete()
+        h.refresh_from_db()
+        self.assertIsNotNone(h.fim)
+        Vinculo.objects.create(equipamento=self.pc, pessoa=self.ana)  # voltou a usar: novo período
+        self.assertEqual(HistoricoUso.objects.filter(pessoa=self.ana).count(), 2)
+
+    def test_troca_de_pessoa_no_mesmo_vinculo(self):
+        v = Vinculo.objects.create(equipamento=self.pc, pessoa=self.ana)
+        v.pessoa = self.bia
+        v.save()
+        self.assertIsNotNone(HistoricoUso.objects.get(pessoa=self.ana).fim)
+        self.assertIsNone(HistoricoUso.objects.get(pessoa=self.bia).fim)
+
+    def test_edicao_pela_tela_registra_quem_alterou(self):
+        admin = self.usuario("Administrador")
+        dados = {"hostname": "PC-HIST", "usuarios": [self.ana.pk, self.bia.pk], "ativo": "on"}
+        self.client.post(reverse("editar_maquinas", args=[self.pc.pk]), dados)
+        self.assertEqual(set(HistoricoUso.objects.filter(fim=None).values_list("usuario", flat=True)), {admin.pk})
+        self.client.post(reverse("editar_maquinas", args=[self.pc.pk]), dict(dados, usuarios=[self.bia.pk]))
+        self.assertIsNotNone(HistoricoUso.objects.get(pessoa=self.ana).fim)
+        pagina = self.client.get(reverse("equipamento", args=[self.pc.pk]))
+        self.assertContains(pagina, "Histórico de usuários")
+        self.assertContains(pagina, "Ana Fictícia")
+        self.assertContains(self.client.get(reverse("pessoa", args=[self.ana.pk])), "PC-HIST")
+
+    def test_pessoa_excluida_mantem_nome_no_historico(self):
+        Vinculo.objects.create(equipamento=self.pc, pessoa=self.ana)
+        self.ana.delete()
+        h = HistoricoUso.objects.get()
+        self.assertEqual((h.pessoa, h.pessoa_nome), (None, "Ana Fictícia"))
+        self.assertIsNotNone(h.fim)
+
+    def test_importacao_registra_origem_e_previa_nao_grava(self):
+        self.planilhas()
+        i = importador.criar_importacao("cli", caminhos=importador.arquivos_da_pasta())
+        importador.simular(i)
+        self.assertFalse(HistoricoUso.objects.filter(equipamento__hostname="PC-EXP-07").exists())
+        importador.aplicar(i)
+        h = HistoricoUso.objects.get(equipamento__hostname="PC-EXP-07")
+        self.assertEqual((h.origem, h.importacao_id, h.fim), ("planilha", i.pk, None))
+        self.importar()  # reimportar igual não mexe no histórico
+        self.assertEqual(HistoricoUso.objects.filter(equipamento__hostname="PC-EXP-07").count(), 1)
+        maquinas = [list(m) for m in MAQUINAS]
+        maquinas[0][9], maquinas[0][10] = "Maria Teste da Silva", "maria.s@yab.com.br"
+        self.planilhas(maquinas=maquinas)
+        self.importar()
+        historico = HistoricoUso.objects.filter(equipamento__hostname="PC-EXP-07")
+        self.assertEqual(historico.filter(fim=None).get().pessoa.matricula, "YAB00002")
+        self.assertEqual(historico.exclude(fim=None).get().pessoa.matricula, "YAB01134")
+
+    def test_migracao_abre_vinculos_existentes(self):
+        from importlib import import_module
+
+        from django.apps import apps as registro
+
+        Vinculo.objects.create(equipamento=self.pc, pessoa=self.ana)
+        HistoricoUso.objects.all().delete()
+        import_module("inventario.migrations.0003_historico_uso").abrir_vinculos_atuais(registro, None)
+        h = HistoricoUso.objects.get()
+        self.assertTrue(h.inicio_desconhecido)
+        self.assertIsNone(h.fim)

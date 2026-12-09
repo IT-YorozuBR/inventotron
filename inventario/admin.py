@@ -2,7 +2,7 @@ from django.contrib import admin
 from django.utils import timezone
 
 from . import pessoas
-from .models import (ApelidoPessoa, Equipamento, EventoStatus, Importacao, ImportacaoOcorrencia,
+from .models import (ApelidoPessoa, Equipamento, EventoStatus, HistoricoUso, Importacao, ImportacaoOcorrencia,
                      Manutencao, Origem, Pessoa, Setor, StatusRede, Vinculo)
 
 
@@ -117,3 +117,24 @@ class StatusRedeAdmin(SomenteLeitura):
 @admin.register(EventoStatus)
 class EventoStatusAdmin(SomenteLeitura):
     list_display = ["equipamento", "quando", "online", "metodo"]
+
+
+@admin.register(HistoricoUso)
+class HistoricoUsoAdmin(admin.ModelAdmin):
+    """Criado sozinho a partir dos vínculos. Aqui só se corrigem as datas (ex.: a troca real foi antes
+    da importação que a detectou)."""
+
+    list_display = ["equipamento", "pessoa_nome", "inicio", "fim", "origem", "importacao", "usuario"]
+    list_filter = ["origem", ("fim", admin.EmptyFieldListFilter)]
+    search_fields = ["equipamento__hostname", "pessoa_nome", "pessoa__matricula"]
+    date_hierarchy = "inicio"
+    fields = ["equipamento", "pessoa", "pessoa_nome", "inicio", "fim", "inicio_desconhecido", "origem",
+              "importacao", "usuario"]
+    readonly_fields = ["equipamento", "pessoa", "pessoa_nome", "inicio_desconhecido", "origem", "importacao",
+                       "usuario"]
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False

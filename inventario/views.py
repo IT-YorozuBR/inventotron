@@ -58,7 +58,8 @@ def pessoa(request, pk):
     equipamentos = (obj.equipamentos.select_related("setor", "status_rede")
                     .prefetch_related("pessoas", "manutencoes"))
     return render(request, "inventario/pessoa.html", {
-        "pessoa": obj, "equipamentos": equipamentos, "apelidos": obj.apelidos.all()})
+        "pessoa": obj, "equipamentos": equipamentos, "apelidos": obj.apelidos.all(),
+        "historico_uso": obj.historico_uso.select_related("equipamento", "importacao", "usuario")})
 
 
 def _contexto_status(equipamento):
@@ -87,6 +88,7 @@ def equipamento(request, pk):
         **_contexto_status(obj), "usuarios": usuarios, "repetidos": repetidos,
         "homonimos": Equipamento.objects.filter(hostname__iexact=obj.hostname).exclude(pk=obj.pk),
         "manutencoes": obj.manutencoes.all(), "eventos": obj.eventos_status.all()[:20],
+        "historico_uso": obj.historico_uso.select_related("pessoa", "importacao", "usuario"),
         "externos": obj.dados_externos.all()})
 
 

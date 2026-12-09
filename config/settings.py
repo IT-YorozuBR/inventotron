@@ -35,6 +35,7 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     # Tudo exige login; as exceções usam @login_not_required.
     "django.contrib.auth.middleware.LoginRequiredMiddleware",
+    "inventario.historico.UsuarioAtualMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "django_htmx.middleware.HtmxMiddleware",

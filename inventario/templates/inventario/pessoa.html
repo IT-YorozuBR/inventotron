@@ -27,4 +27,6 @@
 </section>
 <h2>Máquinas</h2>
 {% include "inventario/_maquinas.html" %}
+<h2>Máquinas que já usou</h2>
+{% include "inventario/_historico_uso.html" with linhas=historico_uso mostrar="maquina" %}
 {% endblock %}

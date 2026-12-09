@@ -1,0 +1,16 @@
+{% if linhas %}
+<div class="rolagem"><table>
+<tr><th>{% if mostrar == "pessoa" %}Pessoa{% else %}Máquina{% endif %}</th><th>De</th><th>Até</th><th>Tempo</th><th>Registro</th></tr>
+{% for h in linhas %}
+<tr>
+  <td>{% if mostrar == "pessoa" %}{% if h.pessoa %}<a href="{{ h.pessoa.get_absolute_url }}">{{ h.pessoa_nome }}</a>{% else %}{{ h.pessoa_nome }} <span class="suave">(excluída)</span>{% endif %}
+      {% else %}<a href="{{ h.equipamento.get_absolute_url }}">{{ h.equipamento.hostname }}</a> <span class="suave">{{ h.equipamento.tipo }} {{ h.equipamento.modelo }}</span>{% endif %}</td>
+  <td>{% if h.inicio_desconhecido %}<span class="suave" title="O vínculo já existia quando o histórico começou a ser registrado">antes de {{ h.inicio|date:"d/m/Y" }}</span>{% else %}{{ h.inicio|date:"d/m/Y" }}{% endif %}</td>
+  <td>{% if h.fim %}{{ h.fim|date:"d/m/Y" }}{% else %}<span class="selo status-ok">atual</span>{% endif %}</td>
+  <td>{% if h.inicio_desconhecido %}<span class="suave">—</span>{% elif h.fim %}{{ h.inicio|timesince:h.fim }}{% else %}{{ h.inicio|timesince }}{% endif %}</td>
+  <td class="suave">{% if h.importacao %}{% if perms.inventario.importar %}<a href="{{ h.importacao.get_absolute_url }}">planilha (importação #{{ h.importacao_id }})</a>{% else %}planilha (importação #{{ h.importacao_id }}){% endif %}{% else %}{{ h.get_origem_display|lower }}{% if h.usuario %} por {{ h.usuario }}{% endif %}{% endif %}</td>
+</tr>
+{% endfor %}
+</table></div>
+<p class="suave">Registrado a partir da atualização do sistema. Trocas vindas da planilha aparecem com a data da importação.</p>
+{% else %}<p class="suave">Sem histórico registrado.</p>{% endif %}
