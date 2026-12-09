@@ -108,3 +108,16 @@ tr[hidden] { display:none; }
 .escolha { display:block; width:100%; text-align:left; background:none; border:0; border-bottom:1px solid var(--borda); padding:8px 12px; font:inherit; color:var(--texto); cursor:pointer; }
 .escolha:hover, .escolha:focus { background:color-mix(in srgb, var(--cor) 12%, transparent); outline:none; }
 fieldset.destino { border:1px solid var(--borda); border-radius:8px; }
+
+/* ----- marca ----- */
+.marca { display:inline-flex; align-items:center; gap:9px; }
+.marca img { border-radius:7px; display:block; }
+/* Silhueta da logo na cor do texto (acompanha o tema claro/escuro). */
+.marca-desenho { display:inline-block; width:120px; aspect-ratio:480 / 316; background:var(--suave); opacity:.35;
+  -webkit-mask:url("../img/marca.png") center / contain no-repeat; mask:url("../img/marca.png") center / contain no-repeat; }
+.marca-desenho.grande { width:150px; opacity:1; background:var(--cor); margin-bottom:6px; }
+.vazio-marca { text-align:center; padding:28px 12px; color:var(--texto); }
+.vazio-marca p { margin:.4em 0; }
+.pagina-erro { margin-top:12vh; }
+.selo-entrar { display:block; margin:4px auto 10px; border-radius:20px; box-shadow:0 6px 20px rgba(4,7,38,.25); }
+.entrar h1 { text-align:center; }

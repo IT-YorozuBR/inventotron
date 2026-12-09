@@ -1,6 +1,7 @@
 {% extends "inventario/base.html" %}
 {% block conteudo %}
 <div class="heroi">
+  <span class="marca-desenho grande" role="img" aria-label="Logo do Inventário de TI"></span>
   <h1>O que você procura?</h1>
   {% include "inventario/_campo.html" %}
   <p class="suave"><a href="{% url 'lista_maquinas' %}">{{ totais.maquinas }} máquinas</a> · <a href="{% url 'lista_pessoas' %}">{{ totais.pessoas }} pessoas</a> · <a href="{% url 'lista_setores' %}">{{ totais.setores }} setores</a> · <a href="{% url 'relatorios' %}">relatórios</a></p>

@@ -23,5 +23,5 @@
   {% if grupo.total > grupo.itens|length %}<p class="mais">Mostrando {{ grupo.itens|length }} de {{ grupo.total }}. Refine a busca.</p>{% endif %}
 </section>
 {% empty %}
-  {% if consulta|length >= 2 %}<p class="vazio">Nada encontrado para “{{ consulta }}”.</p>{% endif %}
+  {% if consulta|length >= 2 %}<div class="vazio-marca"><span class="marca-desenho"></span><p>Nada encontrado para “{{ consulta }}”.</p><p class="suave">Tente parte do nome, a matrícula, o número de série ou o IP.</p></div>{% endif %}
 {% endfor %}

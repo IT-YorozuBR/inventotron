@@ -3,7 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="icon" href="data:,">
+  <link rel="icon" href="{% static 'img/favicon.ico' %}" sizes="any">
+  <link rel="icon" href="{% static 'img/favicon-32.png' %}" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="{% static 'img/apple-touch-icon.png' %}">
+  <meta name="theme-color" content="#040726">
   <title>{% block titulo %}Inventário de TI{% endblock %}</title>
   <link rel="stylesheet" href="{% static 'css/app.css' %}">
   {% htmx_script %}
@@ -12,7 +15,7 @@
 <body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
 {% if user.is_authenticated %}
 <header class="topo">
-  <a class="marca" href="{% url 'inicio' %}">Inventário de TI</a>
+  <a class="marca" href="{% url 'inicio' %}"><img src="{% static 'img/selo.png' %}" alt="" width="30" height="30"> Inventário de TI</a>
   {% if not pagina_inicial %}<div class="busca-topo">{% include "inventario/_campo.html" %}</div>{% endif %}
   <nav>
     {% if perms.inventario.importar %}

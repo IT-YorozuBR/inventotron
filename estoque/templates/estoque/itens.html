@@ -29,5 +29,5 @@
     {% if i.disponivel > 0 %}<a href="{% url 'estoque:entrega' %}?item={{ i.pk }}">entregar</a>{% endif %}
     <a href="{% url 'estoque:entrada' %}?item={{ i.pk }}">entrada</a>{% endif %}</td>
 </tr>
-{% empty %}<tr><td colspan="8" class="suave">Nenhum item com esses filtros.{% if perms.estoque.add_item %} <a href="{% url 'estoque:novo_item' %}">Cadastre o primeiro item.</a>{% endif %}</td></tr>{% endfor %}
+{% empty %}<tr><td colspan="8"><div class="vazio-marca"><span class="marca-desenho"></span>{% if f.q or f.categoria or f.status or f.controle %}<p>Nenhum item com esses filtros.</p>{% else %}<p>O estoque ainda está vazio.</p>{% if perms.estoque.add_item %}<p><a class="botao" href="{% url 'estoque:novo_item' %}">Cadastrar o primeiro item</a></p>{% endif %}{% endif %}</div></td></tr>{% endfor %}
 {% endblock %}
