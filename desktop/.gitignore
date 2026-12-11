@@ -1,0 +1,4 @@
+.venv/
+build/
+dist/
+config.padrao.json

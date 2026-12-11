@@ -13,6 +13,7 @@ urlpatterns = [
     path("entrar/", auth_views.LoginView.as_view(), name="login"),
     path("sair/", auth_views.LogoutView.as_view(), name="logout"),
     path("estoque/", include("estoque.urls")),
+    path("api/v1/", include("api.urls")),
     path("midia/<path:caminho>", midia, name="midia"),
     path("", include("inventario.urls")),
 ]

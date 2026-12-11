@@ -1,0 +1,13 @@
+VSVersionInfo(
+  ffi=FixedFileInfo(filevers=(1, 0, 0, 0), prodvers=(1, 0, 0, 0)),
+  kids=[
+    StringFileInfo([StringTable("041604B0", [
+      StringStruct("FileDescription", "Inventário Rápido"),
+      StringStruct("ProductName", "Inventário Rápido"),
+      StringStruct("FileVersion", "1.0.0"),
+      StringStruct("ProductVersion", "1.0.0"),
+      StringStruct("OriginalFilename", "InventarioRapido.exe"),
+    ])]),
+    VarFileInfo([VarStruct("Translation", [0x0416, 1200])]),
+  ]
+)

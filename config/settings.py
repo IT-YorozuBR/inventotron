@@ -24,6 +24,7 @@ INSTALLED_APPS = [
     "django_htmx",
     "inventario",
     "estoque",
+    "api",
 ]
 
 MIDDLEWARE = [

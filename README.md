@@ -108,6 +108,30 @@ no `docker-compose.yml` (chave `dns:` dos serviços `web` e `monitor`).
 Integração futura com Microsoft Graph/Intune: ver `inventario/integracoes/base.py` e o modelo
 `DadosExternos`. Não está implementada.
 
+## API do app desktop (Inventário Rápido)
+
+Somente leitura, usada pelo app de busca para Windows (pasta `desktop/`, ver `desktop/README.md`).
+Exige um **token de API** no cabeçalho `Authorization: Bearer <token>`. A sessão do site não vale aqui.
+O token tem as permissões de leitura do usuário dono (perfil Consulta ou Administrador).
+
+```sh
+docker compose exec web python manage.py criar_token maria --nome "notebook da Maria"   # mostra o token uma vez
+```
+
+Para revogar: **Admin › API (app desktop) › Tokens de API**, desmarcando "ativo" (só superusuário). O banco guarda
+apenas o hash do token.
+
+| Endpoint (GET) | Conteúdo |
+|---|---|
+| `/api/v1/eu/` | testa token e conexão |
+| `/api/v1/indice/` | pessoas, máquinas, setores, vínculos e manutenções em formato enxuto (`campos` + `linhas`), com ETag (`304` se nada mudou) |
+| `/api/v1/status/` | status de rede do monitor por máquina, com ETag |
+| `/api/v1/maquinas/<id>/` | detalhe: status, histórico de usuários, eventos de status, homônimos e repetidos |
+| `/api/v1/pessoas/<id>/` | detalhe: histórico de máquinas, apelidos na planilha |
+
+As respostas saem comprimidas com gzip. Se o Proxy Host usar só `http://`, o token trafega aberto na rede:
+prefira ativar HTTPS no Nginx Proxy Manager.
+
 ## Atualizar a versão do sistema
 
 ```sh

@@ -8,3 +8,4 @@ backups
 *.csv
 staticfiles
 .git
+desktop/
